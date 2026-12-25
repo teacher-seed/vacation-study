@@ -13,6 +13,10 @@
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
+    .masked-pw {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
       body {
@@ -33,189 +37,182 @@
   <div id="app-root" class="min-h-screen flex flex-col">
     <!-- 상단 헤더: 학생 모드 / 교사 모드 전환 -->
     <header class="bg-slate-900 text-white border-b-2 border-slate-700 sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">방학 자기주도학습 계획표</h1>
-          <p id="header-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">기본정보에서 학번과 이름을 입력해 시작하세요.</p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight">방학 자기주도학습 계획표</h1>
+          <p id="header-sub" class="text-xs text-slate-300">학번과 비밀번호로 로그인하세요.</p>
         </div>
         <div class="inline-flex bg-slate-800 border border-slate-600 rounded-lg p-0.5" role="tablist" aria-label="모드 전환">
-          <button type="button" id="mode-btn-student" onclick="switchAppMode('student')" class="px-4 py-2 rounded-md text-sm font-extrabold transition">학생 모드</button>
-          <button type="button" id="mode-btn-teacher" onclick="switchAppMode('teacher')" class="px-4 py-2 rounded-md text-sm font-extrabold transition">교사 모드</button>
+          <button type="button" id="mode-btn-student" onclick="switchAppMode('student')" class="px-3 py-1 rounded-md text-xs sm:text-sm font-extrabold transition">학생 모드</button>
+          <button type="button" id="mode-btn-teacher" onclick="switchAppMode('teacher')" class="px-3 py-1 rounded-md text-xs sm:text-sm font-extrabold transition">교사 모드</button>
         </div>
       </div>
     </header>
 
     <!-- ==================== 학생 모드 화면 ==================== -->
-    <main id="screen-student" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+    <main id="screen-student" class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 space-y-3.5">
       <!-- 학생 로그인 카드 (학생 모드 진입 시 표시) -->
-      <section id="student-login-card" class="max-w-md mx-auto my-6 bg-white border-2 border-slate-800 rounded-xl p-6 space-y-4 shadow-sm">
+      <section id="student-login-card" class="max-w-md mx-auto my-6 bg-white border-2 border-slate-800 rounded-xl p-5 space-y-3.5 shadow-sm">
         <div class="text-center space-y-1">
-          <h2 class="text-xl font-extrabold text-slate-900">학생 로그인</h2>
-          <p class="text-xs sm:text-sm text-slate-600">학번과 비밀번호를 입력해 나의 학습 계획표를 여세요.</p>
+          <h2 class="text-lg font-extrabold text-slate-900">학생 로그인</h2>
+          <p class="text-xs text-slate-600">학번과 비밀번호를 입력해 나의 학습 계획표를 여세요.</p>
         </div>
-        <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+        <div class="space-y-3">
           <div>
             <label for="login-student-id" class="block text-xs font-extrabold text-slate-700 mb-1">학번</label>
-            <input type="text" id="login-student-id" required maxlength="20" autocomplete="off" placeholder="예: 20301" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
+            <input type="text" id="login-student-id" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="if(event.key==='Enter')document.getElementById('login-student-pw').focus()" placeholder="예: 20301" class="w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
             <label for="login-student-pw" class="block text-xs font-extrabold text-slate-700 mb-1">비밀번호</label>
-            <input type="password" id="login-student-pw" required maxlength="40" autocomplete="off" placeholder="비밀번호 입력 (최초 로그인 시 학번)" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
+            <input type="text" id="login-student-pw" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" onkeydown="if(event.key==='Enter')handleStudentLogin()" placeholder="비밀번호 입력 (최초 로그인 시 학번)" class="masked-pw w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold focus:border-slate-900 focus:outline-none" />
           </div>
-          <button type="submit" id="btn-student-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">
+          <button type="button" id="btn-student-login" onclick="handleStudentLogin()" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
             학생 로그인
           </button>
-        </form>
+        </div>
         <p class="text-[11px] text-center text-slate-500">비밀번호를 잊어버린 경우 선생님께 비번 초기화를 요청하세요.</p>
-        <div id="student-login-recent-wrap" class="hidden pt-3 border-t border-slate-200 space-y-1.5">
+        <div id="student-login-recent-wrap" class="hidden pt-2.5 border-t border-slate-200 space-y-1.5">
           <div class="text-xs font-bold text-slate-600">최근 이 기기에서 로그인한 학번 (클릭 시 자동 입력)</div>
           <div id="student-login-recent-list" class="flex flex-wrap gap-1.5"></div>
         </div>
       </section>
 
       <!-- 로그인 후 표시되는 학생 학습 계획표 본문 -->
-      <div id="student-workspace" class="hidden space-y-5">
+      <div id="student-workspace" class="hidden space-y-3.5">
       <!-- 주간 멘탈 강화 명언 (일주일마다 자동 변경) -->
-      <section class="bg-slate-900 text-white border-2 border-slate-800 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section class="bg-slate-900 text-white border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="space-y-0.5">
-          <span id="weekly-quote-week" class="inline-block px-2 py-0.5 rounded bg-slate-700 text-[11px] font-extrabold text-slate-200">이번 주 멘탈 명언</span>
-          <p id="weekly-quote-text" class="text-sm sm:text-base font-extrabold tracking-tight text-white mt-1"></p>
+          <span id="weekly-quote-week" class="inline-block px-1.5 py-0.5 rounded bg-slate-700 text-[10px] font-extrabold text-slate-200">이번 주 멘탈 명언</span>
+          <p id="weekly-quote-text" class="text-xs sm:text-sm font-bold tracking-tight text-white mt-0.5"></p>
         </div>
-        <span id="student-nickname-badge" class="self-start sm:self-center px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-extrabold text-emerald-300 shrink-0">별명: 미배정</span>
+        <span id="student-nickname-badge" class="self-start sm:self-center px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-xs font-extrabold text-emerald-300 shrink-0">별명: 미배정</span>
       </section>
 
       <!-- 상단 고정: 핵심 목표 · 공부 규칙 -->
-      <section class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
+      <section class="bg-white border border-slate-300 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">핵심 목표 · 규칙</span>
-            <span id="sync-pill" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">로컬 저장</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">방학 기간·정보</button>
-            <button type="button" onclick="openModal('modal-goals')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs sm:text-sm font-bold text-white">목표·규칙 수정</button>
-            <button type="button" onclick="openChangePasswordModal(false)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-400 text-xs sm:text-sm font-bold text-slate-900">비번 변경</button>
-            <button type="button" onclick="studentLogout()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">로그아웃</button>
+          <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">핵심 목표 · 규칙</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openModal('modal-profile')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-900">기간·정보</button>
+            <button type="button" onclick="openModal('modal-goals')" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white">목표 수정</button>
+            <button type="button" onclick="openChangePasswordModal(false)" class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-400 text-xs font-bold text-slate-900">비번 변경</button>
+            <button type="button" onclick="studentLogout()" class="px-2.5 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800">로그아웃</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div class="text-xs font-bold text-slate-500 mb-1">다음 학기 핵심 목표</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="text-[11px] font-bold text-slate-500 mb-0.5">다음 학기 핵심 목표</div>
             <ol id="banner-goals-list" class="list-decimal list-inside space-y-0.5 font-semibold text-slate-900"></ol>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-            <div class="text-xs font-bold text-slate-500 mb-1">나만의 공부 규칙</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="text-[11px] font-bold text-slate-500 mb-0.5">나만의 공부 규칙</div>
             <p id="banner-rules-text" class="text-slate-800 whitespace-pre-line"></p>
           </div>
         </div>
       </section>
 
       <!-- 항상 보이는 학생용 '선생님 점검 및 피드백' 카드 (내용 + 학생 메모 + 하단 날짜 리스트) -->
-      <section class="bg-blue-50/70 border-2 border-blue-800 rounded-xl p-4 space-y-3">
+      <section class="bg-blue-50/70 border-2 border-blue-800 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-sm sm:text-base font-extrabold text-blue-950">선생님 점검 및 피드백</span>
-            <span id="student-checked-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700">확인 대기 중</span>
-            <span id="teacher-feedback-time" class="text-xs text-blue-800"></span>
+            <span class="text-sm font-extrabold text-blue-950">선생님 점검 및 피드백</span>
+            <span id="student-checked-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700">확인 대기 중</span>
+            <span id="teacher-feedback-time" class="text-[11px] font-semibold text-blue-800"></span>
           </div>
-          <button type="button" onclick="fetchTeacherFeedback()" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold shrink-0">새로고침</button>
+          <button type="button" onclick="fetchTeacherFeedback()" class="px-2.5 py-1 rounded-md bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold shrink-0">새로고침</button>
         </div>
         <div id="student-feedback-latest-box"></div>
       </section>
 
       <!-- 핵심 요약 지표 3개 -->
-      <section class="grid grid-cols-3 gap-3">
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 sm:p-4">
-          <div class="text-xs sm:text-sm font-bold text-slate-600">전체 달성률</div>
-          <div id="kpi-total-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0%</div>
-          <div class="mt-2 w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+      <section class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white border border-slate-300 rounded-xl p-3">
+          <div class="text-xs font-bold text-slate-600">전체 달성률</div>
+          <div id="kpi-total-rate" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0%</div>
+          <div class="mt-1.5 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
             <div id="kpi-total-bar" class="h-full bg-emerald-600" style="width:0%"></div>
           </div>
         </div>
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 sm:p-4">
-          <div class="text-xs sm:text-sm font-bold text-slate-600">이번 주 달성률</div>
-          <div id="kpi-week-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0%</div>
-          <div class="mt-2 w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div class="bg-white border border-slate-300 rounded-xl p-3">
+          <div class="text-xs font-bold text-slate-600">이번 주 달성률</div>
+          <div id="kpi-week-rate" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0%</div>
+          <div class="mt-1.5 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
             <div id="kpi-week-bar" class="h-full bg-slate-800" style="width:0%"></div>
           </div>
         </div>
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 sm:p-4">
-          <div class="text-xs sm:text-sm font-bold text-slate-600">연속 실천일</div>
-          <div id="kpi-streak" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0일</div>
-          <div id="kpi-best-streak" class="text-xs font-semibold text-slate-500 mt-1.5">최장 0일</div>
+        <div class="bg-white border border-slate-300 rounded-xl p-3">
+          <div class="text-xs font-bold text-slate-600">연속 실천일</div>
+          <div id="kpi-streak" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">0일</div>
+          <div id="kpi-best-streak" class="text-[11px] font-semibold text-slate-500 mt-1">최장 0일</div>
         </div>
       </section>
 
       <!-- 학생 내부 탭 (3개) -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <nav class="inline-flex flex-wrap bg-white border-2 border-slate-300 rounded-xl p-1">
-          <button type="button" id="tab-daily" onclick="switchStudentTab('daily')" class="px-3.5 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">일간 점검</button>
-          <button type="button" id="tab-weekly" onclick="switchStudentTab('weekly')" class="px-3.5 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">주간·자동 계획</button>
-          <button type="button" id="tab-dashboard" onclick="switchStudentTab('dashboard')" class="px-3.5 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">현황·랭킹·백업</button>
+        <nav class="inline-flex flex-wrap bg-white border border-slate-300 rounded-lg p-0.5">
+          <button type="button" id="tab-daily" onclick="switchStudentTab('daily')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">일간 점검</button>
+          <button type="button" id="tab-weekly" onclick="switchStudentTab('weekly')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">주간·자동 계획</button>
+          <button type="button" id="tab-dashboard" onclick="switchStudentTab('dashboard')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">현황·랭킹·백업</button>
         </nav>
 
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openModal('modal-routine')" class="px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">+ 루틴 등록</button>
-          <button type="button" onclick="openModal('modal-subjects')" class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 text-sm font-bold">과목 관리</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openModal('modal-routine')" class="px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ 루틴 등록</button>
+          <button type="button" onclick="openModal('modal-subjects')" class="px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-900 text-xs font-bold">과목 관리</button>
         </div>
       </div>
 
       <!-- ================= [학생 탭 1] 일간 계획 및 실천 점검 ================= -->
-      <section id="view-daily" class="space-y-4">
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="moveSelectedDate(-1)" class="px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-sm">&larr;</button>
-            <div class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-center min-w-[175px]">
-              <div id="selected-date-label" class="text-base font-extrabold">-</div>
-              <div id="selected-date-sub" class="text-[11px] text-slate-300">-</div>
+      <section id="view-daily" class="space-y-3">
+        <div class="bg-white border border-slate-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="moveSelectedDate(-1)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-xs">&larr;</button>
+            <div class="px-3 py-1 rounded-md bg-slate-900 text-white text-center min-w-[155px]">
+              <div id="selected-date-label" class="text-sm font-extrabold">-</div>
+              <div id="selected-date-sub" class="text-[10px] text-slate-300">-</div>
             </div>
-            <button type="button" onclick="moveSelectedDate(1)" class="px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-sm">&rarr;</button>
-            <button type="button" onclick="jumpToToday()" class="px-3 py-2 rounded-lg border-2 border-slate-700 bg-white hover:bg-slate-100 font-bold text-sm">오늘</button>
+            <button type="button" onclick="moveSelectedDate(1)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-xs">&rarr;</button>
+            <button type="button" onclick="jumpToToday()" class="px-2.5 py-1.5 rounded-md border border-slate-700 bg-white hover:bg-slate-100 font-bold text-xs">오늘</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="date" id="date-jump-input" onchange="selectDate(this.value)" class="px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" aria-label="날짜 선택" />
-            <button type="button" onclick="carryOverAllIncomplete()" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">미완료 내일로 미루기</button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input type="date" id="date-jump-input" onchange="selectDate(this.value)" class="px-2 py-1 rounded-md border border-slate-300 text-xs font-semibold" aria-label="날짜 선택" />
+            <button type="button" onclick="carryOverAllIncomplete()" class="px-2.5 py-1.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">미완료 내일로 미루기</button>
           </div>
         </div>
 
-        <div id="sunday-banner" class="hidden bg-amber-50 border-2 border-amber-500 rounded-xl px-4 py-3 text-sm font-bold text-amber-950">
+        <div id="sunday-banner" class="hidden bg-amber-50 border border-amber-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-amber-950">
           오늘은 일요일(밀린 공부 해치우기 날)입니다. 주중에 미완료된 계획을 정리하고 완료해 보세요.
         </div>
 
         <!-- 하루 계획 직접 추가 -->
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-extrabold text-slate-600 mr-1">빠른 예습 프리셋:</span>
-            <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
-          </div>
+        <div class="bg-white border border-slate-300 rounded-xl p-3">
           <form onsubmit="handleAddItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <select id="item-subject" required class="sm:col-span-3 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm sm:text-base font-bold"></select>
-            <input type="text" id="item-title" required maxlength="140" placeholder="교재명·페이지 / 인강·강수 / 단어 등 학습 내용" class="sm:col-span-5 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm sm:text-base" />
+            <select id="item-subject" required class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-bold"></select>
+            <input type="text" id="item-title" required maxlength="140" placeholder="교재명·페이지 / 인강·강수 / 단어 등 학습 내용" class="sm:col-span-5 px-2.5 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm" />
             <div class="sm:col-span-2 flex items-center gap-1">
-              <input type="number" id="item-minutes" min="5" max="600" step="5" value="60" required class="w-full px-2.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm sm:text-base font-bold text-center" />
+              <input type="number" id="item-minutes" min="5" max="600" step="5" value="60" required class="w-full px-2 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-bold text-center" />
               <span class="text-xs font-bold text-slate-600 shrink-0">분</span>
             </div>
-            <button type="submit" class="sm:col-span-2 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-extrabold">추가</button>
+            <button type="submit" class="sm:col-span-2 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">추가</button>
           </form>
         </div>
 
         <!-- 오늘의 학습 목록 (5단계 세분 체크: 미완료 / 25% / 50% / 75% / 완료) -->
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">오늘의 학습 목록</h2>
-            <span id="daily-summary-line" class="text-xs sm:text-sm font-semibold text-slate-600">등록된 계획이 없습니다.</span>
+        <div class="bg-white border border-slate-300 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">오늘의 학습 목록</h2>
+            <span id="daily-summary-line" class="text-xs font-semibold text-slate-600">등록된 계획이 없습니다.</span>
           </div>
-          <div id="daily-items-list" class="space-y-2.5"></div>
+          <div id="daily-items-list" class="space-y-2"></div>
         </div>
 
         <!-- 오늘의 한 줄 회고 -->
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-2">
+        <div class="bg-white border border-slate-300 rounded-xl p-3.5 space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="daily-reflection-input" class="text-base font-extrabold text-slate-900">오늘의 한 줄 회고</label>
-            <span id="reflection-saved-badge" class="text-xs text-slate-500">자동 저장</span>
+            <label for="daily-reflection-input" class="text-sm font-extrabold text-slate-900">오늘의 한 줄 회고</label>
+            <span id="reflection-saved-badge" class="text-[11px] text-slate-500">자동 저장</span>
           </div>
-          <textarea id="daily-reflection-input" rows="2" maxlength="300" oninput="handleReflectionChange(this.value)" placeholder="오늘 잘한 점이나 어려웠던 점을 간단히 적어보세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-base focus:border-slate-900 focus:outline-none"></textarea>
+          <textarea id="daily-reflection-input" rows="2" maxlength="300" oninput="handleReflectionChange(this.value)" placeholder="오늘 잘한 점이나 어려웠던 점을 간단히 적어보세요." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-slate-900 focus:outline-none"></textarea>
         </div>
       </section>
 
@@ -315,7 +312,7 @@
                 <input type="number" id="plan-minutes" min="5" max="360" step="5" value="50" required class="w-full px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold text-center" />
               </div>
               <div class="sm:col-span-4">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-extrabold transition">일별 계획 자동 생성</button>
+                <button type="submit" class="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">일별 계획 자동 생성</button>
               </div>
             </div>
 
@@ -328,81 +325,81 @@
           </div>
         </div>
 
-        <div class="space-y-3">
-          <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="moveSelectedDate(-7)" class="px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 font-bold text-sm">&larr; 지난 주</button>
-              <span id="weekly-range-title" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white font-extrabold text-sm">-</span>
-              <button type="button" onclick="moveSelectedDate(7)" class="px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 font-bold text-sm">다음 주 &rarr;</button>
+        <div class="space-y-2.5">
+          <div class="bg-white border border-slate-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="moveSelectedDate(-7)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 font-bold text-xs">&larr; 지난 주</button>
+              <span id="weekly-range-title" class="px-3 py-1.5 rounded-md bg-slate-900 text-white font-extrabold text-xs">-</span>
+              <button type="button" onclick="moveSelectedDate(7)" class="px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 font-bold text-xs">다음 주 &rarr;</button>
             </div>
-            <span id="weekly-summary-badge" class="text-sm font-bold text-slate-700">-</span>
+            <span id="weekly-summary-badge" class="text-xs font-bold text-slate-700">-</span>
           </div>
-          <div id="weekly-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+          <div id="weekly-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-2"></div>
         </div>
       </section>
 
       <!-- ================= [학생 탭 3] 현황 · 별명 랭킹 · 백업 ================= -->
-      <section id="view-dashboard" class="hidden space-y-4">
+      <section id="view-dashboard" class="hidden space-y-3.5">
         <!-- 별명 기반 학생 학습 랭킹 보드 -->
-        <div class="bg-white border-2 border-slate-800 rounded-xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <div class="bg-white border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">학급 학습 실천 랭킹 (별명 공개)</h2>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">학급 학습 실천 랭킹 (별명 공개)</h2>
               <p class="text-xs text-slate-600">실명 대신 교사가 배정한 별명으로 전체 달성률과 연속 실천일 순위를 확인합니다.</p>
             </div>
-            <button type="button" onclick="refreshRanking()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">랭킹 새로고침</button>
+            <button type="button" onclick="refreshRanking()" class="px-2.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">새로고침</button>
           </div>
-          <div id="student-ranking-list" class="space-y-2"></div>
+          <div id="student-ranking-list" class="space-y-1.5"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-7 bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">과목별 완료 현황</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <div class="lg:col-span-7 bg-white border border-slate-300 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">과목별 완료 현황</h2>
               <span id="dash-total-hours" class="text-xs font-bold text-slate-600">-</span>
             </div>
-            <div id="subject-progress-list" class="space-y-3.5"></div>
+            <div id="subject-progress-list" class="space-y-3"></div>
           </div>
 
-          <div class="lg:col-span-5 bg-white border-2 border-slate-300 rounded-xl p-5 space-y-3">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2.5">미완료 주요 사유</h2>
-            <div id="reason-breakdown-list" class="space-y-2"></div>
+          <div class="lg:col-span-5 bg-white border border-slate-300 rounded-xl p-4 space-y-2.5">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 border-b border-slate-200 pb-2">미완료 주요 사유</h2>
+            <div id="reason-breakdown-list" class="space-y-1.5"></div>
           </div>
         </div>
 
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">방학 전체 날짜별 현황</h2>
+        <div class="bg-white border border-slate-300 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">방학 전체 날짜별 현황</h2>
             <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600"></span>80%↑</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500"></span>40~79%</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600"></span>40%↓</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600"></span>80%↑</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span>40~79%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-600"></span>40%↓</span>
             </div>
           </div>
           <div id="dashboard-calendar-grid" class="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-1.5"></div>
         </div>
 
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-3">
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2">백업 · 엑셀 · A4 인쇄</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button type="button" onclick="exportJSON()" class="py-3 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">JSON 백업 저장</button>
-            <label class="py-3 px-3 rounded-lg bg-white hover:bg-slate-100 border-2 border-slate-400 text-slate-900 text-sm font-bold text-center cursor-pointer">
+        <div class="bg-white border border-slate-300 rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 border-b border-slate-200 pb-1.5">백업 · 엑셀 · A4 인쇄</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="exportJSON()" class="py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">JSON 백업 저장</button>
+            <label class="py-2 px-2.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-400 text-slate-900 text-xs font-bold text-center cursor-pointer">
               JSON 불러오기
               <input type="file" id="json-import-input" accept=".json" onchange="importJSON(event)" class="hidden" />
             </label>
-            <button type="button" onclick="exportCSV()" class="py-3 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold">CSV(엑셀) 다운로드</button>
-            <button type="button" onclick="printA4Report()" class="py-3 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold">A4 인쇄 리포트</button>
+            <button type="button" onclick="exportCSV()" class="py-2 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">CSV(엑셀) 다운로드</button>
+            <button type="button" onclick="printA4Report()" class="py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">A4 인쇄 리포트</button>
           </div>
         </div>
       </section>
 
       <!-- 하단 고정 위치: 선생님께 제출 영역 -->
-      <section class="bg-emerald-50 border-2 border-emerald-700 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section class="bg-emerald-50 border-2 border-emerald-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <div class="text-base font-extrabold text-emerald-950">오늘 실천 점검을 마쳤나요?</div>
-          <p id="bottom-submit-status" class="text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5">아직 Google Sheets 제출 기록이 없습니다.</p>
+          <div class="text-sm font-extrabold text-emerald-950">오늘 실천 점검을 마쳤나요?</div>
+          <p id="bottom-submit-status" class="text-xs font-semibold text-emerald-800 mt-0.5">아직 제출 기록이 없습니다.</p>
         </div>
-        <button type="button" id="btn-bottom-submit" onclick="submitToGoogleSheet()" class="px-6 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-base font-extrabold transition shrink-0">
+        <button type="button" id="btn-bottom-submit" onclick="submitToGoogleSheet()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold transition shrink-0">
           선생님께 제출하기
         </button>
       </section>
@@ -410,38 +407,38 @@
     </main>
 
     <!-- ==================== 교사 점검 화면 (교사 모드) ==================== -->
-    <main id="screen-teacher" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
-      <div class="bg-white border-2 border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <main id="screen-teacher" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-4 space-y-4">
+      <div class="bg-white border border-slate-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">교사 점검 화면</h2>
-          <p id="teacher-conn-status" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">연동 상태 확인 중...</p>
+          <h2 class="text-base font-extrabold text-slate-900">교사 점검 화면</h2>
+          <p id="teacher-conn-status" class="text-xs font-semibold text-slate-600 mt-0.5">연동 상태 확인 중...</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-gas-settings" onclick="toggleGasSettingsBox()" class="hidden px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800">구글 시트 연동 설정</button>
-          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">로그아웃</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-gas-settings" onclick="toggleGasSettingsBox()" class="hidden px-2.5 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800">구글 시트 연동 설정</button>
+          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-2.5 py-1.5 rounded-md bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-800">로그아웃</button>
         </div>
       </div>
 
-      <div id="gas-settings-box" class="hidden bg-slate-100 border-2 border-slate-300 rounded-xl p-4 space-y-2.5">
-        <div class="text-sm font-extrabold text-slate-900">Google Apps Script 웹 앱 URL 직접 설정</div>
+      <div id="gas-settings-box" class="hidden bg-slate-100 border border-slate-300 rounded-xl p-3.5 space-y-2">
+        <div class="text-xs font-extrabold text-slate-900">Google Apps Script 웹 앱 URL 직접 설정</div>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm" />
-          <button type="button" onclick="saveGasUrlSetting()" class="px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-bold shrink-0">저장 및 연결 테스트</button>
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm" />
+          <button type="button" onclick="saveGasUrlSetting()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0">저장 및 테스트</button>
         </div>
-        <p class="text-xs text-slate-600">Vercel 환경변수(<code>GAS_WEBAPP_URL</code>)를 설정해 배포한 경우 위 칸은 비워두셔도 자동 연결됩니다.</p>
+        <p class="text-[11px] text-slate-600">Vercel 환경변수(<code>GAS_WEBAPP_URL</code>)를 설정해 배포한 경우 위 칸은 비워두셔도 자동 연결됩니다.</p>
       </div>
 
       <!-- 교사 PIN 로그인 카드 -->
-      <div id="teacher-login-card" class="max-w-md mx-auto bg-white border-2 border-slate-800 rounded-xl p-6 space-y-4 shadow-sm">
+      <div id="teacher-login-card" class="max-w-md mx-auto bg-white border-2 border-slate-800 rounded-xl p-5 space-y-3.5 shadow-sm">
         <div class="text-center space-y-1">
-          <h3 class="text-lg font-extrabold text-slate-900">교사 점검 화면 로그인</h3>
+          <h3 class="text-base font-extrabold text-slate-900">교사 점검 화면 로그인</h3>
           <p class="text-xs text-slate-600">교사 PIN 입력 후 학생 등록, 별명 랭킹, AI 맞춤 피드백을 관리합니다.</p>
         </div>
-        <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
-          <input type="password" id="teacher-pin-input" required autocomplete="off" placeholder="교사용 PIN 입력" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-center text-lg font-extrabold tracking-widest focus:border-slate-900 focus:outline-none" />
-          <button type="submit" id="btn-teacher-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">교사 점검 화면 열기</button>
-        </form>
-        <p class="text-xs text-center text-slate-500">비밀번호는 Apps Script 스크립트 속성(<code>TEACHER_PIN</code>)에서 변경할 수 있습니다.</p>
+        <div class="space-y-2.5">
+          <input type="text" id="teacher-pin-input" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" onkeydown="if(event.key==='Enter')handleTeacherLogin()" placeholder="교사용 PIN 입력" class="masked-pw w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-center text-base font-extrabold tracking-widest focus:border-slate-900 focus:outline-none" />
+          <button type="button" id="btn-teacher-login" onclick="handleTeacherLogin()" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">교사 점검 화면 열기</button>
+        </div>
+        <p class="text-[11px] text-center text-slate-500">비밀번호는 Apps Script 스크립트 속성(<code>TEACHER_PIN</code>)에서 변경할 수 있습니다.</p>
         <div id="teacher-local-preview-wrap" class="hidden pt-2 border-t border-slate-200 text-center">
           <button type="button" onclick="openTeacherLocalPreview()" class="text-xs font-bold text-slate-700 hover:text-slate-900 underline">
             구글 시트 연동 전, 이 기기 데이터로 교사 점검 화면 미리보기
@@ -450,13 +447,13 @@
       </div>
 
       <!-- 교사 대시보드 본문 -->
-      <div id="teacher-dashboard-box" class="hidden space-y-4">
+      <div id="teacher-dashboard-box" class="hidden space-y-3.5">
         <!-- 교사 내부 탭 -->
-        <nav class="inline-flex flex-wrap bg-white border-2 border-slate-300 rounded-xl p-1">
-          <button type="button" id="ttab-inspect" onclick="switchTeacherTab('inspect')" class="px-3.5 py-2 rounded-lg text-sm font-extrabold transition">학생 점검·피드백</button>
-          <button type="button" id="ttab-feedbacks" onclick="switchTeacherTab('feedbacks')" class="px-3.5 py-2 rounded-lg text-sm font-extrabold transition">피드백 전체 리스트 (<span id="teacher-all-fb-count">0</span>)</button>
-          <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-2 rounded-lg text-sm font-extrabold transition">학생 등록·별명 관리</button>
-          <button type="button" id="ttab-ranking" onclick="switchTeacherTab('ranking')" class="px-3.5 py-2 rounded-lg text-sm font-extrabold transition">별명 학습 랭킹</button>
+        <nav class="inline-flex flex-wrap bg-white border border-slate-300 rounded-lg p-0.5">
+          <button type="button" id="ttab-inspect" onclick="switchTeacherTab('inspect')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 점검·피드백</button>
+          <button type="button" id="ttab-feedbacks" onclick="switchTeacherTab('feedbacks')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">피드백 리스트 (<span id="teacher-all-fb-count">0</span>)</button>
+          <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 등록·별명</button>
+          <button type="button" id="ttab-ranking" onclick="switchTeacherTab('ranking')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">별명 랭킹</button>
         </nav>
 
         <!-- [교사 탭 1] 학생 점검 및 확인·피드백 -->
@@ -474,9 +471,9 @@
                   <option value="recent">최근 제출순</option>
                 </select>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="refreshTeacherAll()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">새로고침</button>
-                <button type="button" onclick="exportTeacherCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs sm:text-sm font-bold">학급 CSV</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="refreshTeacherAll()" class="px-2.5 py-1.5 rounded-md bg-slate-900 text-white text-xs font-bold">새로고침</button>
+                <button type="button" onclick="exportTeacherCSV()" class="px-2.5 py-1.5 rounded-md bg-emerald-700 text-white text-xs font-bold">학급 CSV</button>
               </div>
             </div>
 
@@ -519,21 +516,21 @@
 
               <!-- 분석 범위(일간/주간/전체) · 글자 수(100/200/300자) · 칭찬/격려/야단침 비율(%) 컨트롤 -->
               <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-200">
-                  <div class="space-y-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-2.5 border-b border-slate-200">
+                  <div class="space-y-1">
                     <div class="text-xs font-extrabold text-slate-700">1. 피드백 평가 범위 선택</div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                      <button type="button" id="ai-scope-daily" onclick="setAiScope('daily')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">일간 달성</button>
-                      <button type="button" id="ai-scope-weekly" onclick="setAiScope('weekly')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">주간 달성</button>
-                      <button type="button" id="ai-scope-overall" onclick="setAiScope('overall')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">전체 달성</button>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" id="ai-scope-daily" onclick="setAiScope('daily')" class="py-1.5 rounded-md border text-xs font-extrabold transition">일간 달성</button>
+                      <button type="button" id="ai-scope-weekly" onclick="setAiScope('weekly')" class="py-1.5 rounded-md border text-xs font-extrabold transition">주간 달성</button>
+                      <button type="button" id="ai-scope-overall" onclick="setAiScope('overall')" class="py-1.5 rounded-md border text-xs font-extrabold transition">전체 달성</button>
                     </div>
                   </div>
-                  <div class="space-y-1.5">
+                  <div class="space-y-1">
                     <div class="text-xs font-extrabold text-slate-700">2. 피드백 글자 수 선택</div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                      <button type="button" id="ai-len-100" onclick="setAiMaxChars(100)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">100자 이내</button>
-                      <button type="button" id="ai-len-200" onclick="setAiMaxChars(200)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">200자 이내</button>
-                      <button type="button" id="ai-len-300" onclick="setAiMaxChars(300)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">300자 이내</button>
+                    <div class="grid grid-cols-3 gap-1">
+                      <button type="button" id="ai-len-100" onclick="setAiMaxChars(100)" class="py-1.5 rounded-md border text-xs font-extrabold transition">100자 이내</button>
+                      <button type="button" id="ai-len-200" onclick="setAiMaxChars(200)" class="py-1.5 rounded-md border text-xs font-extrabold transition">200자 이내</button>
+                      <button type="button" id="ai-len-300" onclick="setAiMaxChars(300)" class="py-1.5 rounded-md border text-xs font-extrabold transition">300자 이내</button>
                     </div>
                   </div>
                 </div>
@@ -569,57 +566,57 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-2">
-                  <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 반영 메모 (선택 · 예: 영어 단어 밀림 지적, 수학 꾸준히 잘함)" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm" />
-                  <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shrink-0">
+                  <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 반영 메모 (선택 · 예: 영어 단어 밀림 지적, 수학 꾸준히 잘함)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm" />
+                  <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shrink-0">
                     AI 피드백 자동 생성
                   </button>
                 </div>
               </div>
 
               <div class="space-y-1">
-                <textarea id="teacher-fb-input" rows="4" maxlength="800" oninput="updateFeedbackCharCount()" placeholder="위 버튼으로 AI 피드백을 자동 생성하거나 직접 입력하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
+                <textarea id="teacher-fb-input" rows="3" maxlength="800" oninput="updateFeedbackCharCount()" placeholder="위 버튼으로 AI 피드백을 자동 생성하거나 직접 입력하세요." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
                 <div class="flex justify-end">
                   <span id="teacher-fb-char-count" class="text-xs font-bold text-slate-600">0자 / 200자 이내</span>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs text-slate-600">전송된 피드백은 누적 저장되어 교사와 학생 모두 열람할 수 있으며, 학생이 답변 메모를 남길 수 있습니다.</span>
-                <button type="button" onclick="saveTeacherFeedback()" class="px-5 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-extrabold">
-                  확인 저장 및 피드백 추가 전송
+                <span class="text-xs text-slate-600">전송된 피드백은 날짜별로 누적 저장되며 학생이 메모를 남길 수 있습니다.</span>
+                <button type="button" onclick="saveTeacherFeedback()" class="px-3.5 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-xs font-extrabold">
+                  확인 저장 · 피드백 전송
                 </button>
               </div>
 
-              <!-- 교사도 함께 보는 저장된 피드백 및 학생 메모 이력 -->
+              <!-- 교사도 함께 보는 저장된 피드백 및 학생 메모 이력 (날짜 리스트 + 메모 유무 체크) -->
               <div class="pt-3 border-t border-slate-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <h4 class="text-sm font-extrabold text-slate-900">저장된 피드백 및 학생 메모 이력</h4>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">피드백 날짜 리스트 (클릭 시 내용·학생 메모 표시)</h4>
                   <span id="teacher-fb-history-count" class="text-xs font-bold text-slate-500">0건</span>
                 </div>
-                <div id="teacher-feedback-history-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+                <div id="teacher-feedback-history-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- [교사 탭 2] 피드백 전체 리스트 (모든 학생 피드백 + 학생 메모 한눈에) -->
-        <div id="tview-feedbacks" class="hidden space-y-4">
-          <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+        <!-- [교사 탭 2] 피드백 전체 리스트 (날짜 리스트 + 학생 메모 유무 체크 + 클릭 시 펼침) -->
+        <div id="tview-feedbacks" class="hidden space-y-3">
+          <div class="bg-white border border-slate-300 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">전체 학생 피드백 및 학생 메모 리스트</h3>
-                <p class="text-xs text-slate-600 mt-0.5">교사가 저장한 모든 피드백과 학생이 남긴 답변 메모를 한눈에 확인합니다.</p>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">전체 학생 피드백 날짜 리스트</h3>
+                <p class="text-xs text-slate-600">날짜별 피드백과 학생 메모 여부를 확인하고, 항목을 클릭하면 피드백과 학생 메모가 펼쳐집니다.</p>
               </div>
-              <button type="button" onclick="refreshTeacherAll()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">새로고침</button>
+              <button type="button" onclick="refreshTeacherAll()" class="px-2.5 py-1.5 rounded-md bg-slate-900 text-white text-xs font-bold">새로고침</button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="teacher-all-fb-search" oninput="renderTeacherAllFeedbackList()" placeholder="학번·이름·피드백·메모 검색" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
-              <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+              <input type="text" id="teacher-all-fb-search" oninput="renderTeacherAllFeedbackList()" placeholder="학번·이름·날짜·메모 검색" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold" />
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                 <input type="checkbox" id="teacher-all-fb-memo-only" onchange="renderTeacherAllFeedbackList()" class="w-4 h-4 accent-emerald-700" />
-                학생 메모 있는 항목만 보기
+                메모 있는 항목만
               </label>
             </div>
-            <div id="teacher-all-feedback-list" class="space-y-2.5"></div>
+            <div id="teacher-all-feedback-list" class="space-y-1.5"></div>
           </div>
         </div>
 
@@ -841,34 +838,34 @@
     </div>
   </div>
 
-  <!-- 모달 6: 학생 비밀번호 변경 (임시비번 로그인 시 자동 표시) -->
+  <!-- 모달 6: 학생 비밀번호 변경 -->
   <div id="modal-change-pw" class="modal-overlay hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
-    <div class="bg-white border-2 border-slate-900 rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-        <h3 class="text-lg font-extrabold text-slate-900">비밀번호 변경</h3>
-        <button type="button" id="btn-close-pw-modal" onclick="closeModal('modal-change-pw')" class="px-2.5 py-1 rounded bg-slate-100 text-sm font-bold">닫기</button>
+    <div class="bg-white border-2 border-slate-900 rounded-xl max-w-md w-full p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-base font-extrabold text-slate-900">비밀번호 변경</h3>
+        <button type="button" id="btn-close-pw-modal" onclick="closeModal('modal-change-pw')" class="px-2 py-1 rounded bg-slate-100 text-xs font-bold">닫기</button>
       </div>
-      <div id="pw-change-notice" class="bg-amber-50 border border-amber-500 rounded-lg p-3 text-xs sm:text-sm font-bold text-amber-950">
-        임시 비밀번호(학번)로 로그인했습니다. 안전한 사용을 위해 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경해 주세요.
+      <div id="pw-change-notice" class="bg-amber-50 border border-amber-500 rounded-lg p-2.5 text-xs font-bold text-amber-950">
+        임시 비밀번호(학번)로 로그인했습니다. 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경해 주세요.
       </div>
-      <form onsubmit="handleStudentChangePassword(event)" class="space-y-3">
+      <div class="space-y-2.5">
         <div id="pw-current-wrap">
           <label for="pw-current-input" class="block text-xs font-extrabold text-slate-700 mb-1">현재 비밀번호</label>
-          <input type="password" id="pw-current-input" maxlength="40" autocomplete="off" placeholder="현재 비밀번호 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+          <input type="text" id="pw-current-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="현재 비밀번호 입력" class="masked-pw w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold" />
         </div>
         <div>
           <label for="pw-new-input" class="block text-xs font-extrabold text-slate-700 mb-1">새 비밀번호 (4자 이상 · 학번과 다르게)</label>
-          <input type="password" id="pw-new-input" required minlength="4" maxlength="40" autocomplete="off" placeholder="새 비밀번호 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+          <input type="text" id="pw-new-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="새 비밀번호 입력" class="masked-pw w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold" />
         </div>
         <div>
           <label for="pw-confirm-input" class="block text-xs font-extrabold text-slate-700 mb-1">새 비밀번호 확인</label>
-          <input type="password" id="pw-confirm-input" required minlength="4" maxlength="40" autocomplete="off" placeholder="새 비밀번호 다시 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+          <input type="text" id="pw-confirm-input" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" onkeydown="if(event.key==='Enter')handleStudentChangePassword()" placeholder="새 비밀번호 다시 입력" class="masked-pw w-full px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="btn-cancel-pw-modal" onclick="closeModal('modal-change-pw')" class="px-4 py-2 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
-          <button type="submit" id="btn-submit-pw-change" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">비밀번호 변경 저장</button>
+          <button type="button" id="btn-cancel-pw-modal" onclick="closeModal('modal-change-pw')" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-xs">나중에</button>
+          <button type="button" id="btn-submit-pw-change" onclick="handleStudentChangePassword()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">변경 저장</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -883,13 +880,6 @@
 
     const DEFAULT_SUBJECTS = ['국어', '영어', '수학', '탐구', '수능대비'];
     const DEFAULT_WEEKLY_WEIGHTS = { 1: 18, 2: 18, 3: 18, 4: 18, 5: 16, 6: 12, 0: 0 };
-
-    const SUBJECT_PRESETS = [
-      { subject: '수학', title: '확률과통계 예습 · 개념 정리 및 기본 예제 15문항', minutes: 60 },
-      { subject: '수학', title: '미적분2 예습 · 핵심 개념 복습 및 유형 15문항', minutes: 70 },
-      { subject: '국어', title: '국어 예습 · 문학·독서 기출 2지문 정독', minutes: 50 },
-      { subject: '영어', title: '영어 예습 · 필수 어휘 40개 및 구문 독해 3지문', minutes: 50 }
-    ];
 
     // 일주일 단위로 바뀌는 멘탈 강화 명언 12선
     const WEEKLY_QUOTES = [
@@ -927,6 +917,8 @@
     let activePlanType = 'book';
     let publicRanking = [];
     let selectedStudentFeedbackIdx = 0;
+    const teacherOpenAllFbIds = new Set();
+    const teacherOpenStudentFbIds = new Set();
 
     const connState = { mode: 'local', gasUrl: '' };
     const teacherState = { pinHash: '', loggedIn: false, localPreview: false, students: [], roster: [], allFeedbacks: [], selectedStudent: null, selectedFeedbackHistory: [] };
@@ -1528,17 +1520,18 @@
       document.getElementById('pw-new-input').value = '';
       document.getElementById('pw-confirm-input').value = '';
       document.getElementById('pw-current-wrap').classList.toggle('hidden', pwChangeForced);
-      document.getElementById('btn-close-pw-modal').classList.toggle('hidden', pwChangeForced);
-      document.getElementById('btn-cancel-pw-modal').classList.toggle('hidden', pwChangeForced);
+      document.getElementById('btn-close-pw-modal').classList.remove('hidden');
+      document.getElementById('btn-cancel-pw-modal').classList.remove('hidden');
+      document.getElementById('btn-cancel-pw-modal').textContent = pwChangeForced ? '나중에 변경' : '취소';
       document.getElementById('pw-change-notice').textContent = pwChangeForced
-        ? '임시 비밀번호(학번)로 로그인했습니다. 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경한 뒤 이용해 주세요.'
+        ? '임시 비밀번호(학번)로 로그인했습니다. 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경해 주세요.'
         : '현재 비밀번호를 확인한 뒤 새 비밀번호(4자 이상, 학번과 다른 값)로 변경합니다.';
       document.getElementById('modal-change-pw').classList.remove('hidden');
       setTimeout(() => document.getElementById(pwChangeForced ? 'pw-new-input' : 'pw-current-input').focus(), 60);
     }
 
     async function handleStudentChangePassword(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const studentId = appData.profile.studentId;
       const newPw = document.getElementById('pw-new-input').value.trim();
       const confirmPw = document.getElementById('pw-confirm-input').value.trim();
@@ -1577,15 +1570,15 @@
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
-        btn.disabled = false; btn.textContent = '비밀번호 변경 저장';
+        btn.disabled = false; btn.textContent = '변경 저장';
       }
     }
 
     async function handleStudentLogin(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const studentId = document.getElementById('login-student-id').value.trim();
       const rawPw = document.getElementById('login-student-pw').value.trim();
-      if (!studentId || !rawPw) return;
+      if (!studentId || !rawPw) { showToast('학번과 비밀번호를 모두 입력해 주세요.', 'warn'); return; }
 
       const btn = document.getElementById('btn-student-login');
       btn.disabled = true; btn.textContent = '로그인 확인 중...';
@@ -1609,7 +1602,7 @@
         } else {
           const localRoster = getLocalRoster();
           if (!localRoster.length) {
-            throw new Error('먼저 [교사 모드 > 학생 등록·별명 관리]에서 학생을 등록해 주세요.');
+            throw new Error('먼저 [교사 모드 > 학생 등록·별명]에서 학생을 등록해 주세요.');
           }
           const found = localRoster.find((r) => r.studentId === studentId);
           if (!found) throw new Error('등록되지 않은 학번입니다.');
@@ -1654,11 +1647,13 @@
         renderAll();
         await refreshRanking();
 
-        // 실제로 임시비번(학번)과 동일한 비밀번호로 로그인한 경우에만 비번 변경 창 표시
-        if (mustChangePassword && rawPw === studentId) {
+        // 실제로 임시비번(학번)과 동일한 비밀번호로 처음 로그인한 경우에만 1회 안내
+        const promptKey = `vsp_pw_prompted_${studentId}`;
+        if (mustChangePassword && rawPw === studentId && !sessionStorage.getItem(promptKey)) {
+          sessionStorage.setItem(promptKey, '1');
           openChangePasswordModal(true);
         } else {
-          showToast(`${stInfo.studentName} 학생 로그인 완료!${appData.profile.nickname ? ` (별명: ${appData.profile.nickname})` : ''}`, 'success');
+          showToast(`${stInfo.studentName} 학생 로그인 완료!`, 'success');
         }
       } catch (err) {
         showToast(err.message, 'error');
@@ -1675,14 +1670,13 @@
       document.getElementById('screen-teacher').classList.toggle('hidden', isStudent);
 
       document.getElementById('mode-btn-student').className = isStudent
-        ? 'px-4 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
-        : 'px-4 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
+        ? 'px-3 py-1 rounded-md text-xs sm:text-sm font-extrabold bg-white text-slate-900 transition'
+        : 'px-3 py-1 rounded-md text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
       document.getElementById('mode-btn-teacher').className = !isStudent
-        ? 'px-4 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
-        : 'px-4 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
+        ? 'px-3 py-1 rounded-md text-xs sm:text-sm font-extrabold bg-white text-slate-900 transition'
+        : 'px-3 py-1 rounded-md text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition';
 
       if (isStudent) {
-        // 교사 모드에서 학생 모드를 누르거나 아직 미로그인 시 학생 로그인 화면 표시
         if (prevMode === 'teacher') studentLoggedIn = false;
         renderStudentLoginView();
         if (studentLoggedIn) renderAll();
@@ -1698,8 +1692,8 @@
       ['daily', 'weekly', 'dashboard'].forEach((t) => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`tab-${t}`).className = t === tab
-          ? 'px-3.5 py-2 rounded-lg text-sm sm:text-base font-extrabold bg-slate-900 text-white transition'
-          : 'px-3.5 py-2 rounded-lg text-sm sm:text-base font-bold text-slate-700 hover:bg-slate-100 transition';
+          ? 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
       });
       if (tab === 'weekly') { renderWeeklyWeightsUI(); onPlanSubjectChange(); }
       if (tab === 'dashboard') { refreshRanking(); }
@@ -1710,8 +1704,8 @@
       ['inspect', 'feedbacks', 'roster', 'ranking'].forEach((t) => {
         document.getElementById(`tview-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`ttab-${t}`).className = t === tab
-          ? 'px-3.5 py-2 rounded-lg text-sm font-extrabold bg-slate-900 text-white transition'
-          : 'px-3.5 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
+          ? 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
       });
       if (tab === 'feedbacks') renderTeacherAllFeedbackList();
       if (tab === 'roster') renderRosterTable();
@@ -1768,12 +1762,6 @@
       if (!pStart.value) pStart.value = p.startDate;
       if (!pEnd.value) pEnd.value = p.endDate;
 
-      document.getElementById('preset-buttons').innerHTML = SUBJECT_PRESETS.map((pr, idx) => `
-        <button type="button" onclick="applyDailyPreset(${idx})" class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-200 text-xs font-bold text-slate-800">
-          ${escapeHtml(pr.title.split(' · ')[0])}
-        </button>
-      `).join('');
-
       renderDailyView(m.dates);
       renderWeeklyWeightsUI();
       onPlanSubjectChange();
@@ -1783,8 +1771,8 @@
       renderStudentRanking();
 
       document.getElementById('bottom-submit-status').textContent = appData.lastSubmittedAt
-        ? `최근 제출 시각: ${appData.lastSubmittedAt} (재제출 시 최신 기록으로 덮어쓰기 업데이트됩니다)`
-        : '아직 Google Sheets 제출 기록이 없습니다. 계획과 점검을 기록한 뒤 제출해 주세요.';
+        ? `최근 제출: ${formatCompactDateTime(appData.lastSubmittedAt)}`
+        : '아직 제출 기록이 없습니다. 계획과 점검을 기록한 뒤 제출해 주세요.';
     }
 
     function renderDailyView(dates) {
@@ -1837,28 +1825,28 @@
         ` : '';
 
         return `
-          <div class="border-2 rounded-xl p-3.5 space-y-2.5 ${border}">
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+          <div class="border rounded-lg p-3 space-y-2 ${border}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5">
               <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded text-xs font-extrabold bg-slate-800 text-white">${escapeHtml(it.subject)}</span>
-                  <span class="text-xs font-bold text-slate-600">${Number(it.minutes) || 0}분</span>
-                  <span class="px-2 py-0.5 rounded text-xs font-extrabold ${w >= 1 ? 'bg-emerald-700 text-white' : w > 0 ? 'bg-amber-500 text-white' : 'bg-rose-100 text-rose-800'}">${getStatusLabel(normStatus)}</span>
-                  ${it.carriedFrom ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-[11px] font-bold text-slate-700">${escapeHtml(it.carriedFrom.slice(5))} 이월</span>` : ''}
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-slate-800 text-white">${escapeHtml(it.subject)}</span>
+                  <span class="text-[11px] font-bold text-slate-600">${Number(it.minutes) || 0}분</span>
+                  <span class="px-1.5 py-0.5 rounded text-[11px] font-extrabold ${w >= 1 ? 'bg-emerald-700 text-white' : w > 0 ? 'bg-amber-500 text-white' : 'bg-rose-100 text-rose-800'}">${getStatusLabel(normStatus)}</span>
+                  ${it.carriedFrom ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold text-slate-700">${escapeHtml(it.carriedFrom.slice(5))} 이월</span>` : ''}
                 </div>
-                <div class="text-base font-bold text-slate-900 break-words ${w >= 1 ? 'line-through text-slate-500' : ''}">${escapeHtml(it.title)}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-900 break-words ${w >= 1 ? 'line-through text-slate-500' : ''}">${escapeHtml(it.title)}</div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${w < 1 ? `<button type="button" onclick="carryOverSingleItem('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 border border-amber-500 text-amber-950 text-xs font-bold">내일로</button>` : ''}
-                <button type="button" onclick="openEditItemModal('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">수정</button>
-                <button type="button" onclick="deleteItem('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:text-rose-700 text-xs font-bold">삭제</button>
+              <div class="flex items-center gap-1 shrink-0">
+                ${w < 1 ? `<button type="button" onclick="carryOverSingleItem('${it.id}')" class="px-2 py-1 rounded bg-amber-100 border border-amber-500 text-amber-950 text-[11px] font-bold">내일로</button>` : ''}
+                <button type="button" onclick="openEditItemModal('${it.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-bold">수정</button>
+                <button type="button" onclick="deleteItem('${it.id}')" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-600 hover:text-rose-700 text-[11px] font-bold">삭제</button>
               </div>
             </div>
 
             <!-- 5단계 세분 체크 버튼 (미완료 / 부분 25% · 50% · 75% / 완료) -->
-            <div class="grid grid-cols-5 gap-1.5">
+            <div class="grid grid-cols-5 gap-1">
               ${steps.map((s) => `
-                <button type="button" onclick="setItemStatus('${it.id}', '${s.key}')" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition ${normStatus === s.key ? s.on : s.off}">
+                <button type="button" onclick="setItemStatus('${it.id}', '${s.key}')" class="py-1.5 rounded-md text-xs font-extrabold border transition ${normStatus === s.key ? s.on : s.off}">
                   ${s.label}
                 </button>
               `).join('')}
@@ -1989,11 +1977,40 @@
       return [];
     }
 
-    function formatFeedbackDateOnly(createdAt) {
-      const s = String(createdAt || '').trim();
+    function formatCompactDate(str) {
+      const s = String(str || '').trim();
       const m = s.match(/(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})/);
-      if (m) return `${m[1]}-${pad2(Number(m[2]))}-${pad2(Number(m[3]))}`;
-      return s || '날짜 미상';
+      if (m) return `${m[1]}.${pad2(Number(m[2]))}.${pad2(Number(m[3]))}.`;
+      return s || '날짜없음';
+    }
+
+    function formatCompactDateTime(str) {
+      const s = String(str || '').trim();
+      const d = formatCompactDate(s);
+      if (d === '날짜없음') return '';
+      const tm = s.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
+      if (!tm) return d;
+      let hh = Number(tm[2]);
+      if (tm[1] === '오후' && hh < 12) hh += 12;
+      if (tm[1] === '오전' && hh === 12) hh = 0;
+      return `${d} ${pad2(hh)}:${tm[3]}`;
+    }
+
+    function formatShortMemoTime(str) {
+      const full = formatCompactDateTime(str);
+      return full ? full.slice(5) : '';
+    }
+
+    // 날짜별 순번 라벨 생성: 2026.12.23.(1), 2026.12.23.(2)
+    function buildFeedbackDateLabels(list) {
+      const labels = new Array(list.length);
+      const counts = {};
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        const d = formatCompactDate(list[i].createdAt);
+        counts[d] = (counts[d] || 0) + 1;
+        labels[i] = `${d}(${counts[d]})`;
+      }
+      return labels;
     }
 
     function selectStudentFeedback(idx) {
@@ -2011,8 +2028,8 @@
         timeEl.textContent = '';
         if (latestWrap) {
           latestWrap.innerHTML = `
-            <div class="text-sm font-semibold text-slate-700 bg-white border border-blue-200 rounded-lg p-3.5">
-              아직 등록된 선생님 피드백이 없습니다. 하단 <strong>[선생님께 제출하기]</strong> 후 선생님이 점검하시면 이곳에 피드백이 표시되며, 아래 날짜 리스트에서 이전 피드백도 선택해 볼 수 있습니다.
+            <div class="text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-blue-200 rounded-lg p-3">
+              아직 등록된 선생님 피드백이 없습니다. 하단 <strong>[선생님께 제출하기]</strong> 후 선생님이 점검하시면 이곳에 피드백과 날짜 리스트가 표시됩니다.
             </div>
           `;
         }
@@ -2024,52 +2041,44 @@
       }
       const curIdx = selectedStudentFeedbackIdx;
       const curFb = list[curIdx];
-      timeEl.textContent = `총 ${list.length}건 · 최근 ${formatFeedbackDateOnly(list[0].createdAt)}`;
+      const labels = buildFeedbackDateLabels(list);
+      timeEl.textContent = `총 ${list.length}건`;
 
-      // 같은 날짜가 여러 건인 경우에만 구분 번호 표시, 그 외에는 날짜만 깔끔하게 표시
-      const dateTotals = {};
-      const rawDates = list.map((fb) => formatFeedbackDateOnly(fb.createdAt));
-      for (const d of rawDates) dateTotals[d] = (dateTotals[d] || 0) + 1;
-      const dateSeen = {};
       const dateButtonsHtml = list.map((fb, idx) => {
-        const d = rawDates[idx];
-        dateSeen[d] = (dateSeen[d] || 0) + 1;
-        const label = dateTotals[d] > 1 ? `${d} (${dateSeen[d]})` : d;
         const active = idx === curIdx;
         return `
-          <button type="button" onclick="selectStudentFeedback(${idx})" class="px-3 py-1.5 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition ${
+          <button type="button" onclick="selectStudentFeedback(${idx})" class="px-2.5 py-1 rounded-md border text-xs font-extrabold transition ${
             active
               ? 'bg-slate-900 text-white border-slate-900'
               : 'bg-white text-slate-800 border-blue-300 hover:bg-blue-100'
-          }">${escapeHtml(label)}</button>
+          }">${escapeHtml(labels[idx])}</button>
         `;
       }).join('');
 
       if (latestWrap) {
         latestWrap.innerHTML = `
-          <div class="bg-white border border-blue-400 rounded-xl p-3.5 space-y-2.5">
+          <div class="bg-white border border-blue-300 rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${escapeHtml(formatFeedbackDateOnly(curFb.createdAt))}</span>
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">${escapeHtml(curFb.scope || '피드백')}</span>
-                ${curIdx === 0 ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[11px] font-extrabold">최신</span>' : ''}
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${escapeHtml(labels[curIdx])}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(curFb.scope || '피드백')}</span>
               </div>
-              <span class="text-[11px] text-slate-500">${escapeHtml(curFb.createdAt || '')}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(formatCompactDateTime(curFb.createdAt))}</span>
             </div>
-            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(curFb.feedback)}</p>
+            <p class="text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(curFb.feedback)}</p>
             <div class="pt-2 border-t border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between">
-                <label for="top-memo-${curIdx}" class="text-xs font-extrabold text-emerald-900">학생 메모 (다짐 · 질문 · 답변)</label>
-                <span class="text-[11px] text-slate-500">${curFb.studentMemoAt ? '저장됨: ' + escapeHtml(curFb.studentMemoAt) : '아직 메모 없음'}</span>
+                <label for="top-memo-${curIdx}" class="text-xs font-extrabold text-emerald-900">학생 메모</label>
+                <span class="text-[11px] text-slate-500">${curFb.studentMemoAt ? formatShortMemoTime(curFb.studentMemoAt) : '메모 없음'}</span>
               </div>
               <div class="flex flex-col sm:flex-row gap-1.5">
-                <input type="text" id="top-memo-${curIdx}" value="${escapeHtml(curFb.studentMemo || '')}" maxlength="400" placeholder="선생님 피드백을 읽고 느낀 점이나 실천 다짐을 적어보세요." class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-700 focus:outline-none text-xs sm:text-sm" />
-                <button type="button" onclick="saveStudentFeedbackMemo(${curIdx}, 'top')" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shrink-0">메모 저장</button>
+                <input type="text" id="top-memo-${curIdx}" value="${escapeHtml(curFb.studentMemo || '')}" maxlength="400" placeholder="선생님 피드백을 읽고 다짐이나 답변을 적어보세요." class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-700 focus:outline-none text-xs sm:text-sm" />
+                <button type="button" onclick="saveStudentFeedbackMemo(${curIdx}, 'top')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shrink-0">메모 저장</button>
               </div>
             </div>
-            <div class="pt-2.5 border-t border-slate-200 space-y-1.5">
-              <div class="text-xs font-extrabold text-slate-700">피드백 날짜 리스트 (클릭해서 보기)</div>
-              <div class="flex flex-wrap gap-1.5">${dateButtonsHtml}</div>
+            <div class="pt-2 border-t border-slate-200 space-y-1">
+              <div class="text-[11px] font-extrabold text-slate-600">피드백 리스트 (클릭해서 보기)</div>
+              <div class="flex flex-wrap gap-1">${dateButtonsHtml}</div>
             </div>
           </div>
         `;
@@ -2121,16 +2130,6 @@
       selectDate(t >= appData.profile.startDate && t <= appData.profile.endDate ? t : appData.profile.startDate);
     }
     function openDayFromWeekly(d) { selectedDate = d; switchStudentTab('daily'); renderAll(); }
-
-    function applyDailyPreset(idx) {
-      const p = SUBJECT_PRESETS[idx];
-      if (!p) return;
-      if (!appData.subjects.includes(p.subject)) { appData.subjects.unshift(p.subject); saveData(); renderAll(); }
-      document.getElementById('item-subject').value = p.subject;
-      document.getElementById('item-title').value = p.title;
-      document.getElementById('item-minutes').value = p.minutes;
-      document.getElementById('item-title').focus();
-    }
 
     function handleAddItem(e) {
       e.preventDefault();
@@ -2493,22 +2492,16 @@
     }
 
     function updateConnectionUI() {
-      const pill = document.getElementById('sync-pill');
       const tStatus = document.getElementById('teacher-conn-status');
       const localWrap = document.getElementById('teacher-local-preview-wrap');
+      if (!tStatus) return;
       if (connState.mode === 'vercel-proxy') {
-        pill.className = 'px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
-        pill.textContent = 'Vercel·시트 연동됨';
         tStatus.textContent = 'Vercel 프록시(/api/gas)로 Google Sheets와 자동 연결되어 있습니다.';
         if (localWrap) localWrap.classList.add('hidden');
       } else if (connState.mode === 'direct-gas') {
-        pill.className = 'px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
-        pill.textContent = 'Google Sheets 연동됨';
         tStatus.textContent = 'Google Apps Script 웹 앱 URL로 연결되어 있습니다.';
         if (localWrap) localWrap.classList.add('hidden');
       } else {
-        pill.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300';
-        pill.textContent = '로컬 저장';
         tStatus.textContent = '현재 미연결(로컬 모드)입니다. 교사 로그인 후 구글 시트 연동 설정을 변경할 수 있습니다.';
         if (localWrap) localWrap.classList.remove('hidden');
       }
@@ -2555,8 +2548,8 @@
 
     async function submitToGoogleSheet() {
       const p = appData.profile;
-      if (!p.studentId || !p.studentName) { openModal('modal-profile'); showToast('먼저 학번과 이름을 입력해 로그인해 주세요.', 'warn'); return; }
-      if (connState.mode === 'local' && !connState.gasUrl) { showToast('아직 Google Sheets가 연동되지 않았습니다. 선생님이 교사 로그인 후 연동 설정을 완료해 주세요.', 'warn'); return; }
+      if (!p.studentId || !p.studentName) { openModal('modal-profile'); showToast('먼저 학번과 이름을 입력해 주세요.', 'warn'); return; }
+      if (connState.mode === 'local' && !connState.gasUrl) { showToast('아직 제출 서버가 연결되지 않았습니다. 선생님께 문의해 주세요.', 'warn'); return; }
 
       const btn = document.getElementById('btn-bottom-submit');
       btn.disabled = true; btn.textContent = '제출 중...';
@@ -2588,7 +2581,7 @@
 
     async function fetchTeacherFeedback() {
       if (!appData.profile.studentId || !appData.profile.studentName) { openModal('modal-profile'); return; }
-      if (connState.mode === 'local' && !connState.gasUrl) { renderAll(); showToast('로컬 저장 상태에서 최신 내용을 확인했습니다.', 'info'); return; }
+      if (connState.mode === 'local' && !connState.gasUrl) { renderAll(); showToast('최신 내용을 확인했습니다.', 'info'); return; }
       try {
         const res = await callGasApi('getFeedback', { studentId: appData.profile.studentId, studentName: appData.profile.studentName });
         if (res.nickname) appData.profile.nickname = res.nickname;
@@ -2649,9 +2642,9 @@
     }
 
     async function handleTeacherLogin(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const pin = document.getElementById('teacher-pin-input').value.trim();
-      if (!pin) return;
+      if (!pin) { showToast('교사용 PIN을 입력해 주세요.', 'warn'); return; }
       if (connState.mode === 'local' && !connState.gasUrl) {
         showToast('현재 로컬 모드입니다. 아래 [미리보기]로 들어간 뒤 구글 시트 연동을 설정할 수 있습니다.', 'warn');
         return;
@@ -2731,6 +2724,12 @@
       renderTeacherTable(); renderRosterTable(); renderTeacherRanking(); renderTeacherAllFeedbackList();
     }
 
+    function toggleTeacherAllFeedback(fbId) {
+      if (teacherOpenAllFbIds.has(fbId)) teacherOpenAllFbIds.delete(fbId);
+      else teacherOpenAllFbIds.add(fbId);
+      renderTeacherAllFeedbackList();
+    }
+
     function renderTeacherAllFeedbackList() {
       const all = Array.isArray(teacherState.allFeedbacks) ? teacherState.allFeedbacks : [];
       const cntEl = document.getElementById('teacher-all-fb-count');
@@ -2741,36 +2740,66 @@
       const q = (document.getElementById('teacher-all-fb-search') ? document.getElementById('teacher-all-fb-search').value : '').trim().toLowerCase();
       const memoOnly = Boolean(document.getElementById('teacher-all-fb-memo-only') && document.getElementById('teacher-all-fb-memo-only').checked);
 
-      const list = all.filter((fb) => {
+      // 학생별 날짜 순번 라벨 계산 (2026.12.23.(1))
+      const allLabels = new Array(all.length);
+      const perStudentDateCounts = {};
+      for (let i = all.length - 1; i >= 0; i -= 1) {
+        const d = formatCompactDate(all[i].createdAt);
+        const key = `${all[i].studentId}::${d}`;
+        perStudentDateCounts[key] = (perStudentDateCounts[key] || 0) + 1;
+        allLabels[i] = `${d}(${perStudentDateCounts[key]})`;
+      }
+
+      const list = all.filter((fb, idx) => {
         if (memoOnly && !(fb.studentMemo && fb.studentMemo.trim())) return false;
         if (!q) return true;
-        return `${fb.studentId} ${fb.studentName} ${fb.scope} ${fb.feedback} ${fb.studentMemo}`.toLowerCase().includes(q);
+        return `${allLabels[idx]} ${fb.studentId} ${fb.studentName} ${fb.scope} ${fb.feedback} ${fb.studentMemo}`.toLowerCase().includes(q);
       });
 
       if (!list.length) {
-        wrap.innerHTML = '<p class="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-4 text-center">저장된 피드백 기록이 없습니다.</p>';
+        wrap.innerHTML = '<p class="text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-4 text-center">저장된 피드백 기록이 없습니다.</p>';
         return;
       }
 
       wrap.innerHTML = list.map((fb) => {
         const origIdx = all.indexOf(fb);
+        const rowKey = fb.id || `all_${origIdx}`;
+        const hasMemo = Boolean(fb.studentMemo && fb.studentMemo.trim());
+        const isOpen = teacherOpenAllFbIds.has(rowKey);
+        const memoBadge = hasMemo
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-[11px] font-extrabold">✓ 메모 있음</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[11px] font-bold">메모 없음</span>';
         return `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-lg border ${isOpen ? 'border-slate-900 bg-white' : 'border-slate-300 bg-slate-50'} overflow-hidden">
+          <button type="button" onclick="toggleTeacherAllFeedback('${escapeHtml(rowKey)}')" class="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-100 transition">
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold">${escapeHtml(fb.studentId)} ${escapeHtml(fb.studentName)}</span>
-              <span class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-slate-700">${escapeHtml(fb.scope || '피드백')}</span>
-              <span class="text-slate-500 font-semibold">${escapeHtml(fb.createdAt || '')}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold">${escapeHtml(allLabels[origIdx])}</span>
+              <span class="font-extrabold text-slate-900">${escapeHtml(fb.studentId)} ${escapeHtml(fb.studentName)}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(fb.scope || '')}</span>
             </div>
-            <button type="button" onclick="deleteTeacherAllFeedbackByIndex(${origIdx})" class="text-xs font-bold text-rose-700 hover:underline">삭제</button>
-          </div>
-          <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
-          ${fb.studentMemo ? `
-            <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-500 text-xs sm:text-sm text-emerald-950">
-              <span class="font-extrabold">학생 메모:</span> ${escapeHtml(fb.studentMemo)}
-              <span class="text-[11px] text-emerald-700 ml-1">${escapeHtml(fb.studentMemoAt || '')}</span>
+            <div class="flex items-center gap-2">
+              ${memoBadge}
+              <span class="text-[11px] font-bold text-slate-500">${isOpen ? '접기 ▲' : '보기 ▼'}</span>
             </div>
-          ` : '<div class="text-xs text-slate-400">학생 메모 없음</div>'}
+          </button>
+          ${isOpen ? `
+            <div class="px-3.5 py-3 border-t border-slate-200 bg-white space-y-2 text-xs sm:text-sm">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>작성: ${escapeHtml(formatCompactDateTime(fb.createdAt))}</span>
+                <button type="button" onclick="deleteTeacherAllFeedbackByIndex(${origIdx})" class="font-bold text-rose-700 hover:underline">삭제</button>
+              </div>
+              <p class="font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
+              ${hasMemo ? `
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-500 text-xs sm:text-sm text-emerald-950">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="font-extrabold">학생 메모</span>
+                    <span class="text-[11px] text-emerald-700">${escapeHtml(formatShortMemoTime(fb.studentMemoAt))}</span>
+                  </div>
+                  <div class="whitespace-pre-line">${escapeHtml(fb.studentMemo)}</div>
+                </div>
+              ` : '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500">학생이 아직 메모를 남기지 않았습니다.</div>'}
+            </div>
+          ` : ''}
         </div>
       `;
       }).join('');
@@ -2891,8 +2920,8 @@
         const btn = document.getElementById(`ai-scope-${k}`);
         if (!btn) return;
         btn.className = k === scope
-          ? 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-slate-900 text-white border-slate-900 transition'
-          : 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+          ? 'py-1.5 rounded-md border text-xs font-extrabold bg-slate-900 text-white border-slate-900 transition'
+          : 'py-1.5 rounded-md border text-xs font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
       });
     }
 
@@ -2902,8 +2931,8 @@
         const btn = document.getElementById(`ai-len-${n}`);
         if (!btn) return;
         btn.className = n === limit
-          ? 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-slate-900 text-white border-slate-900 transition'
-          : 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+          ? 'py-1.5 rounded-md border text-xs font-extrabold bg-slate-900 text-white border-slate-900 transition'
+          : 'py-1.5 rounded-md border text-xs font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
       });
       updateFeedbackCharCount();
     }
@@ -2926,6 +2955,7 @@
       const s = teacherState.students[idx];
       if (!s) return;
       teacherState.selectedStudent = s;
+      teacherOpenStudentFbIds.clear();
       document.getElementById('teacher-detail-title').textContent = `${s.studentId} ${s.studentName} (${s.nickname || '별명없음'}) 점검`;
       document.getElementById('teacher-fb-input').value = '';
       document.getElementById('teacher-checked-checkbox').checked = Boolean(s.teacherChecked);
@@ -3008,6 +3038,12 @@
       } finally { btn.disabled = false; btn.textContent = 'AI 피드백 자동 생성'; }
     }
 
+    function toggleTeacherStudentFeedback(fbId) {
+      if (teacherOpenStudentFbIds.has(fbId)) teacherOpenStudentFbIds.delete(fbId);
+      else teacherOpenStudentFbIds.add(fbId);
+      renderTeacherFeedbackHistory();
+    }
+
     function renderTeacherFeedbackHistory() {
       const list = Array.isArray(teacherState.selectedFeedbackHistory) ? teacherState.selectedFeedbackHistory : [];
       document.getElementById('teacher-fb-history-count').textContent = `총 ${list.length}건`;
@@ -3016,24 +3052,47 @@
         wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 이 학생에게 저장된 피드백 이력이 없습니다.</p>';
         return;
       }
-      wrap.innerHTML = list.map((fb, idx) => `
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold">${escapeHtml(fb.scope || '피드백')}</span>
-              <span class="text-slate-500 font-semibold">${escapeHtml(fb.createdAt || '')}</span>
+      const labels = buildFeedbackDateLabels(list);
+      wrap.innerHTML = list.map((fb, idx) => {
+        const rowKey = fb.id || `st_${idx}`;
+        const hasMemo = Boolean(fb.studentMemo && fb.studentMemo.trim());
+        const isOpen = teacherOpenStudentFbIds.has(rowKey);
+        const memoBadge = hasMemo
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-[11px] font-extrabold">✓ 메모 있음</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[11px] font-bold">메모 없음</span>';
+        return `
+        <div class="rounded-lg border ${isOpen ? 'border-slate-900 bg-white' : 'border-slate-300 bg-slate-50'} overflow-hidden">
+          <button type="button" onclick="toggleTeacherStudentFeedback('${escapeHtml(rowKey)}')" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-100 transition">
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold">${escapeHtml(labels[idx])}</span>
+              <span class="text-[11px] text-slate-500">${escapeHtml(fb.scope || '')}</span>
             </div>
-            <button type="button" onclick="deleteTeacherFeedbackByIndex(${idx})" class="text-[11px] font-bold text-rose-700 hover:underline">삭제</button>
-          </div>
-          <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
-          ${fb.studentMemo ? `
-            <div class="mt-1.5 p-2 rounded-md bg-emerald-50 border border-emerald-400 text-emerald-950">
-              <span class="font-extrabold">학생 메모:</span> ${escapeHtml(fb.studentMemo)}
-              <span class="text-[10px] text-emerald-700 ml-1">${escapeHtml(fb.studentMemoAt || '')}</span>
+            <div class="flex items-center gap-2">
+              ${memoBadge}
+              <span class="text-[11px] font-bold text-slate-500">${isOpen ? '접기 ▲' : '보기 ▼'}</span>
             </div>
-          ` : '<div class="text-[11px] text-slate-400">학생 메모 없음</div>'}
+          </button>
+          ${isOpen ? `
+            <div class="px-3 py-2.5 border-t border-slate-200 bg-white text-xs space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>${escapeHtml(formatCompactDateTime(fb.createdAt))}</span>
+                <button type="button" onclick="deleteTeacherFeedbackByIndex(${idx})" class="font-bold text-rose-700 hover:underline">삭제</button>
+              </div>
+              <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
+              ${hasMemo ? `
+                <div class="p-2 rounded-md bg-emerald-50 border border-emerald-400 text-emerald-950">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="font-extrabold">학생 메모</span>
+                    <span class="text-[10px] text-emerald-700">${escapeHtml(formatShortMemoTime(fb.studentMemoAt))}</span>
+                  </div>
+                  <div class="whitespace-pre-line">${escapeHtml(fb.studentMemo)}</div>
+                </div>
+              ` : '<div class="text-[11px] text-slate-400">학생이 아직 메모를 남기지 않았습니다.</div>'}
+            </div>
+          ` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function deleteTeacherFeedbackByIndex(idx) {
@@ -3261,6 +3320,10 @@
 
     // ==================== 초기화 ====================
     async function initApp() {
+      // -webkit-text-security 미지원 브라우저(Firefox 등)에서만 type="password" 폴백 적용
+      if (typeof CSS === 'undefined' || !CSS.supports('-webkit-text-security', 'disc')) {
+        document.querySelectorAll('.masked-pw').forEach((el) => { el.type = 'password'; });
+      }
       loadConnectionSettings();
       const savedKey = localStorage.getItem(ACTIVE_PROFILE_KEY);
       if (savedKey) {
@@ -3280,15 +3343,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-overlay').forEach((m) => {
-          if (m.id === 'modal-change-pw' && pwChangeForced) return;
-          m.classList.add('hidden');
-        });
+        document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden'));
       }
     });
     document.addEventListener('click', (e) => {
       if (e.target && e.target.classList && e.target.classList.contains('modal-overlay')) {
-        if (e.target.id === 'modal-change-pw' && pwChangeForced) return;
         e.target.classList.add('hidden');
       }
     });
