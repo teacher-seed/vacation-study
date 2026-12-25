@@ -47,6 +47,33 @@
 
     <!-- ==================== 학생 모드 화면 ==================== -->
     <main id="screen-student" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+      <!-- 학생 로그인 카드 (학생 모드 진입 시 표시) -->
+      <section id="student-login-card" class="max-w-md mx-auto my-6 bg-white border-2 border-slate-800 rounded-xl p-6 space-y-4 shadow-sm">
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-extrabold text-slate-900">학생 로그인</h2>
+          <p class="text-xs sm:text-sm text-slate-600">선생님이 등록한 학번과 이름을 입력해 나의 학습 계획표를 여세요.</p>
+        </div>
+        <form onsubmit="handleStudentLogin(event)" class="space-y-3">
+          <div>
+            <label for="login-student-id" class="block text-xs font-extrabold text-slate-700 mb-1">학번</label>
+            <input type="text" id="login-student-id" required maxlength="20" autocomplete="off" placeholder="예: 20301" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label for="login-student-name" class="block text-xs font-extrabold text-slate-700 mb-1">이름</label>
+            <input type="text" id="login-student-name" required maxlength="20" autocomplete="off" placeholder="예: 김민수" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
+          </div>
+          <button type="submit" id="btn-student-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">
+            학생 로그인
+          </button>
+        </form>
+        <div id="student-login-recent-wrap" class="hidden pt-3 border-t border-slate-200 space-y-1.5">
+          <div class="text-xs font-bold text-slate-600">최근 이 기기에서 로그인한 학생 (클릭 시 자동 입력)</div>
+          <div id="student-login-recent-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- 로그인 후 표시되는 학생 학습 계획표 본문 -->
+      <div id="student-workspace" class="hidden space-y-5">
       <!-- 주간 멘탈 강화 명언 (일주일마다 자동 변경) -->
       <section class="bg-slate-900 text-white border-2 border-slate-800 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="space-y-0.5">
@@ -63,9 +90,10 @@
             <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">핵심 목표 · 규칙</span>
             <span id="sync-pill" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">로컬 저장</span>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">학생 로그인·기간</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">방학 기간·정보</button>
             <button type="button" onclick="openModal('modal-goals')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs sm:text-sm font-bold text-white">목표·규칙 수정</button>
+            <button type="button" onclick="studentLogout()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">로그아웃</button>
           </div>
         </div>
 
@@ -378,6 +406,7 @@
           선생님께 제출하기
         </button>
       </section>
+      </div>
     </main>
 
     <!-- ==================== 교사 점검 화면 (교사 모드) ==================== -->
@@ -804,6 +833,7 @@
     let appMode = 'student';
     let studentTab = 'daily';
     let teacherTab = 'inspect';
+    let studentLoggedIn = false;
     let selectedRoutineDays = new Set([1, 3, 5]);
     let activePlanType = 'book';
     let publicRanking = [];
@@ -875,8 +905,53 @@
     }
 
     async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const bytes = new TextEncoder().encode(String(text));
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // file:// 또는 비-HTTPS 환경용 순수 JS SHA-256 폴백
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l = bytes.length, bitLen = l * 8;
+      const padLen = ((l + 9 + 63) >> 6) << 6;
+      const msg = new Uint8Array(padLen);
+      msg.set(bytes); msg[l] = 0x80;
+      const dv = new DataView(msg.buffer);
+      dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+      dv.setUint32(padLen - 4, bitLen >>> 0, false);
+      const W = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let i = 0; i < padLen; i += 64) {
+        for (let t = 0; t < 16; t += 1) W[t] = dv.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t += 1) {
+          const s0 = rotr(W[t-15], 7) ^ rotr(W[t-15], 18) ^ (W[t-15] >>> 3);
+          const s1 = rotr(W[t-2], 17) ^ rotr(W[t-2], 19) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t += 1) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      return H.map((x) => x.toString(16).padStart(8, '0')).join('');
     }
 
     function showToast(message, type = 'info') {
@@ -1313,8 +1388,119 @@
       return { dates, weekDates, overall, weekly, currentStreak, bestStreak, subjectStats, reasons, reflections };
     }
 
-    // ==================== 모드·탭 전환 ====================
+    // ==================== 모드·탭 전환 및 학생 로그인 ====================
+    function renderStudentLoginView() {
+      document.getElementById('student-login-card').classList.toggle('hidden', studentLoggedIn);
+      document.getElementById('student-workspace').classList.toggle('hidden', !studentLoggedIn);
+
+      if (!studentLoggedIn) {
+        const list = getSavedProfilesIndex().filter((p) => p.studentId && p.studentName);
+        const wrap = document.getElementById('student-login-recent-wrap');
+        const box = document.getElementById('student-login-recent-list');
+        if (list.length) {
+          wrap.classList.remove('hidden');
+          box.innerHTML = list.slice(0, 8).map((p, idx) => `
+            <button type="button" onclick="fillRecentStudent(${idx})" class="px-2.5 py-1 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-200 text-xs font-bold text-slate-800">
+              ${escapeHtml(p.studentId)} ${escapeHtml(p.studentName)}
+            </button>
+          `).join('');
+        } else {
+          wrap.classList.add('hidden');
+        }
+        document.getElementById('header-sub').textContent = '학번과 이름을 입력해 학생 로그인을 진행하세요.';
+        setTimeout(() => document.getElementById('login-student-id').focus(), 60);
+      }
+    }
+
+    function fillRecentStudent(idx) {
+      const list = getSavedProfilesIndex().filter((p) => p.studentId && p.studentName);
+      const target = list[idx];
+      if (!target) return;
+      document.getElementById('login-student-id').value = target.studentId;
+      document.getElementById('login-student-name').value = target.studentName;
+    }
+
+    function studentLogout() {
+      studentLoggedIn = false;
+      document.getElementById('login-student-id').value = '';
+      document.getElementById('login-student-name').value = '';
+      renderStudentLoginView();
+    }
+
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('login-student-id').value.trim();
+      const studentName = document.getElementById('login-student-name').value.trim();
+      if (!studentId || !studentName) return;
+
+      const btn = document.getElementById('btn-student-login');
+      btn.disabled = true; btn.textContent = '로그인 확인 중...';
+      try {
+        let verifiedNick = '';
+        let verifiedClass = '';
+        let verifiedFb = null;
+        let verifiedChecked = false;
+
+        if (connState.mode !== 'local' || connState.gasUrl) {
+          const res = await callGasApi('studentVerify', { studentId, studentName });
+          if (res.rosterActive && !res.registered) {
+            showToast('등록되지 않은 학번·이름입니다. 선생님께 학생 등록을 요청해 주세요.', 'error');
+            return;
+          }
+          if (res.student) {
+            verifiedNick = res.student.nickname || '';
+            verifiedClass = res.student.className || '';
+          }
+          if (res.teacherFeedback) verifiedFb = res.teacherFeedback;
+          verifiedChecked = Boolean(res.teacherChecked);
+        } else {
+          const localRoster = getLocalRoster();
+          if (localRoster.length > 0) {
+            const found = localRoster.find((r) => r.studentId === studentId && r.studentName === studentName);
+            if (!found) {
+              showToast('교사가 등록한 명단에 없는 학번·이름입니다.', 'error');
+              return;
+            }
+            verifiedNick = found.nickname || '';
+            verifiedClass = found.className || '';
+          }
+        }
+
+        const key = makeProfileKey(studentId, studentName);
+        const existing = loadProfileByKey(key);
+        activeStorageKey = key;
+        if (existing) {
+          appData = existing;
+          appData.profile.studentId = studentId;
+          appData.profile.studentName = studentName;
+          if (verifiedNick) appData.profile.nickname = verifiedNick;
+          if (verifiedClass && !appData.profile.className) appData.profile.className = verifiedClass;
+        } else {
+          appData = createEmptyData(studentId, studentName, verifiedClass, '', '', verifiedNick);
+        }
+        if (verifiedFb) appData.teacherFeedback = verifiedFb;
+        appData.teacherChecked = verifiedChecked;
+
+        const today = getTodayStr();
+        selectedDate = (today >= appData.profile.startDate && today <= appData.profile.endDate) ? today : appData.profile.startDate;
+        document.getElementById('plan-start-date').value = appData.profile.startDate;
+        document.getElementById('plan-end-date').value = appData.profile.endDate;
+
+        studentLoggedIn = true;
+        saveData();
+        renderStudentLoginView();
+        renderAll();
+        await refreshRanking();
+        showToast(`${studentName} 학생 로그인 완료!${appData.profile.nickname ? ` (별명: ${appData.profile.nickname})` : ''}`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '학생 로그인';
+      }
+    }
+
     function switchAppMode(mode) {
+      const prevMode = appMode;
       appMode = mode;
       const isStudent = mode === 'student';
       document.getElementById('screen-student').classList.toggle('hidden', !isStudent);
@@ -1327,7 +1513,12 @@
         ? 'px-4 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
         : 'px-4 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
 
-      if (!isStudent) {
+      if (isStudent) {
+        // 교사 모드에서 학생 모드를 누르거나 아직 미로그인 시 학생 로그인 화면 표시
+        if (prevMode === 'teacher') studentLoggedIn = false;
+        renderStudentLoginView();
+        if (studentLoggedIn) renderAll();
+      } else {
         document.getElementById('gas-url-input').value = connState.gasUrl || '';
         updateConnectionUI();
         if (!teacherState.loggedIn) setTimeout(() => document.getElementById('teacher-pin-input').focus(), 60);
@@ -2493,11 +2684,11 @@
       const today = getTodayStr();
       selectedDate = (today >= appData.profile.startDate && today <= appData.profile.endDate) ? today : appData.profile.startDate;
 
+      studentLoggedIn = false;
       switchAppMode('student');
       switchStudentTab('daily');
-      renderAll();
       await detectConnectionMode();
-      await refreshRanking();
+      renderStudentLoginView();
     }
 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden')); });
