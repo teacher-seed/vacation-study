@@ -419,8 +419,8 @@
           <p id="teacher-conn-status" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">연동 상태 확인 중...</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleGasSettingsBox()" class="px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800">구글 시트 연동 설정</button>
-          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">잠금</button>
+          <button type="button" id="btn-gas-settings" onclick="toggleGasSettingsBox()" class="hidden px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800">구글 시트 연동 설정</button>
+          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">로그아웃</button>
         </div>
       </div>
 
@@ -2331,12 +2331,18 @@
       } else {
         pill.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300';
         pill.textContent = '로컬 저장';
-        tStatus.textContent = '현재 미연결(로컬 모드)입니다. 시트 연동을 위해 우측 [구글 시트 연동 설정] 또는 Vercel 환경변수를 연결하세요.';
+        tStatus.textContent = '현재 미연결(로컬 모드)입니다. 교사 로그인 후 구글 시트 연동 설정을 변경할 수 있습니다.';
         if (localWrap) localWrap.classList.remove('hidden');
       }
     }
 
-    function toggleGasSettingsBox() { document.getElementById('gas-settings-box').classList.toggle('hidden'); }
+    function toggleGasSettingsBox() {
+      if (!teacherState.loggedIn) {
+        showToast('교사 로그인 후 구글 시트 연동 설정을 수정할 수 있습니다.', 'warn');
+        return;
+      }
+      document.getElementById('gas-settings-box').classList.toggle('hidden');
+    }
 
     async function callGasApi(action, payload = {}) {
       const endpoint = connState.mode === 'vercel-proxy' ? '/api/gas' : connState.gasUrl;
@@ -2353,6 +2359,10 @@
     }
 
     async function saveGasUrlSetting() {
+      if (!teacherState.loggedIn) {
+        showToast('교사 로그인 후 연동 설정을 변경할 수 있습니다.', 'error');
+        return;
+      }
       const url = document.getElementById('gas-url-input').value.trim();
       connState.gasUrl = url;
       localStorage.setItem(CONN_SETTINGS_KEY, JSON.stringify({ gasUrl: url }));
@@ -2368,7 +2378,7 @@
     async function submitToGoogleSheet() {
       const p = appData.profile;
       if (!p.studentId || !p.studentName) { openModal('modal-profile'); showToast('먼저 학번과 이름을 입력해 로그인해 주세요.', 'warn'); return; }
-      if (connState.mode === 'local' && !connState.gasUrl) { switchAppMode('teacher'); document.getElementById('gas-settings-box').classList.remove('hidden'); showToast('먼저 Google Sheets 연동 URL을 설정해 주세요.', 'warn'); return; }
+      if (connState.mode === 'local' && !connState.gasUrl) { showToast('아직 Google Sheets가 연동되지 않았습니다. 선생님이 교사 로그인 후 연동 설정을 완료해 주세요.', 'warn'); return; }
 
       const btn = document.getElementById('btn-bottom-submit');
       btn.disabled = true; btn.textContent = '제출 중...';
@@ -2450,6 +2460,7 @@
       teacherState.students = loadLocalStudentsForTeacher();
       document.getElementById('teacher-login-card').classList.add('hidden');
       document.getElementById('teacher-dashboard-box').classList.remove('hidden');
+      document.getElementById('btn-gas-settings').classList.remove('hidden');
       document.getElementById('btn-teacher-logout').classList.remove('hidden');
       switchTeacherTab('inspect');
       renderTeacherTable();
@@ -2461,8 +2472,7 @@
       const pin = document.getElementById('teacher-pin-input').value.trim();
       if (!pin) return;
       if (connState.mode === 'local' && !connState.gasUrl) {
-        document.getElementById('gas-settings-box').classList.remove('hidden');
-        showToast('먼저 상단 [구글 시트 연동 설정]에서 GAS URL을 연결하거나 아래 미리보기를 이용해 주세요.', 'warn');
+        showToast('현재 로컬 모드입니다. 아래 [미리보기]로 들어간 뒤 구글 시트 연동을 설정할 수 있습니다.', 'warn');
         return;
       }
       const btn = document.getElementById('btn-teacher-login');
@@ -2475,6 +2485,7 @@
         document.getElementById('teacher-pin-input').value = '';
         document.getElementById('teacher-login-card').classList.add('hidden');
         document.getElementById('teacher-dashboard-box').classList.remove('hidden');
+        document.getElementById('btn-gas-settings').classList.remove('hidden');
         document.getElementById('btn-teacher-logout').classList.remove('hidden');
         switchTeacherTab('inspect');
         showToast('교사 점검 화면에 로그인했습니다.', 'success');
@@ -2489,6 +2500,8 @@
       document.getElementById('teacher-login-card').classList.remove('hidden');
       document.getElementById('teacher-dashboard-box').classList.add('hidden');
       document.getElementById('teacher-detail-panel').classList.add('hidden');
+      document.getElementById('btn-gas-settings').classList.add('hidden');
+      document.getElementById('gas-settings-box').classList.add('hidden');
       document.getElementById('btn-teacher-logout').classList.add('hidden');
     }
 
