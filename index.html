@@ -111,8 +111,8 @@
         </div>
       </section>
 
-      <!-- 항상 보이는 학생용 '선생님 점검 및 피드백' 확인 영역 -->
-      <section class="bg-blue-50/70 border-2 border-blue-800 rounded-xl p-4 space-y-2">
+      <!-- 항상 보이는 학생용 '선생님 점검 및 피드백' 확인 및 학생 메모 영역 -->
+      <section class="bg-blue-50/70 border-2 border-blue-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="text-sm sm:text-base font-extrabold text-blue-950">선생님 점검 및 피드백</span>
@@ -121,9 +121,7 @@
           </div>
           <button type="button" onclick="fetchTeacherFeedback()" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold shrink-0">피드백 새로고침</button>
         </div>
-        <p id="teacher-feedback-text" class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed bg-white border border-blue-200 rounded-lg p-3">
-          아직 등록된 선생님 피드백이 없습니다. 하단 [선생님께 제출하기] 후 선생님이 점검하시면 이곳에 피드백이 표시됩니다.
-        </p>
+        <div id="student-feedback-history-list" class="space-y-2.5"></div>
       </section>
 
       <!-- 핵심 요약 지표 3개 -->
@@ -585,10 +583,19 @@
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs text-slate-600">전송된 피드백은 학생 화면 상단의 <strong>[선생님 점검 및 피드백]</strong> 박스에 바로 표시됩니다.</span>
+                <span class="text-xs text-slate-600">전송된 피드백은 누적 저장되어 교사와 학생 모두 열람할 수 있으며, 학생이 답변 메모를 남길 수 있습니다.</span>
                 <button type="button" onclick="saveTeacherFeedback()" class="px-5 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-extrabold">
-                  확인 저장 및 학생에게 전송
+                  확인 저장 및 피드백 추가 전송
                 </button>
+              </div>
+
+              <!-- 교사도 함께 보는 저장된 피드백 및 학생 메모 이력 -->
+              <div class="pt-3 border-t border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-slate-900">저장된 피드백 및 학생 메모 이력</h4>
+                  <span id="teacher-fb-history-count" class="text-xs font-bold text-slate-500">0건</span>
+                </div>
+                <div id="teacher-feedback-history-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
               </div>
             </div>
           </div>
@@ -1054,6 +1061,7 @@
         days: {},
         teacherChecked: false,
         teacherFeedback: { text: '', updatedAt: '' },
+        feedbackHistory: [],
         lastSubmittedAt: '',
         updatedAt: new Date().toISOString()
       };
@@ -1068,6 +1076,7 @@
       if (!Array.isArray(parsed.studyPlans)) parsed.studyPlans = [];
       if (!parsed.days || typeof parsed.days !== 'object') parsed.days = {};
       if (!parsed.teacherFeedback) parsed.teacherFeedback = { text: '', updatedAt: '' };
+      if (!Array.isArray(parsed.feedbackHistory)) parsed.feedbackHistory = [];
       if (typeof parsed.teacherChecked !== 'boolean') parsed.teacherChecked = false;
       return parsed;
     }
@@ -1562,6 +1571,7 @@
         let stInfo = null;
         let mustChangePassword = false;
         let verifiedFb = null;
+        let verifiedHistory = null;
         let verifiedChecked = false;
         let serverSnapJson = '';
 
@@ -1570,6 +1580,7 @@
           stInfo = res.student;
           mustChangePassword = Boolean(res.mustChangePassword);
           if (res.teacherFeedback) verifiedFb = res.teacherFeedback;
+          if (Array.isArray(res.feedbackHistory)) verifiedHistory = res.feedbackHistory;
           verifiedChecked = Boolean(res.teacherChecked);
           serverSnapJson = res.snapshotJson || '';
         } else {
@@ -1603,6 +1614,7 @@
           appData = createEmptyData(stInfo.studentId, stInfo.studentName, stInfo.className || '', '', '', stInfo.nickname || '');
         }
         if (verifiedFb) appData.teacherFeedback = verifiedFb;
+        if (verifiedHistory) appData.feedbackHistory = verifiedHistory;
         appData.teacherChecked = verifiedChecked;
 
         const today = getTodayStr();
@@ -1699,7 +1711,7 @@
         : '<li class="list-none text-slate-400">핵심 목표를 입력해 주세요.</li>';
       document.getElementById('banner-rules-text').textContent = (appData.rules || '').trim() || '나만의 공부 규칙을 입력해 주세요.';
 
-      // 항상 보이는 학생용 교사 점검 및 피드백 카드 업데이트
+      // 항상 보이는 학생용 교사 점검 및 피드백 이력 + 학생 메모 렌더링
       const chkBadge = document.getElementById('student-checked-badge');
       if (appData.teacherChecked) {
         chkBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-700 text-white';
@@ -1708,10 +1720,7 @@
         chkBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700';
         chkBadge.textContent = '확인 대기 중';
       }
-      document.getElementById('teacher-feedback-time').textContent = (appData.teacherFeedback && appData.teacherFeedback.updatedAt) ? `(${appData.teacherFeedback.updatedAt})` : '';
-      document.getElementById('teacher-feedback-text').textContent = (appData.teacherFeedback && appData.teacherFeedback.text)
-        ? appData.teacherFeedback.text
-        : '아직 등록된 선생님 피드백이 없습니다. 하단 [선생님께 제출하기] 후 선생님이 점검하시면 이곳에 피드백이 표시됩니다.';
+      renderStudentFeedbackHistory();
 
       document.getElementById('kpi-total-rate').textContent = `${m.overall.rate}%`;
       document.getElementById('kpi-total-bar').style.width = `${m.overall.rate}%`;
@@ -1934,6 +1943,101 @@
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== 학생용 피드백 이력 및 학생 메모 ====================
+    function getNormalizedStudentFeedbackList() {
+      if (Array.isArray(appData.feedbackHistory) && appData.feedbackHistory.length > 0) {
+        return appData.feedbackHistory;
+      }
+      if (appData.teacherFeedback && appData.teacherFeedback.text && appData.teacherFeedback.text.trim()) {
+        return [{
+          id: 'legacy_' + (appData.profile.studentId || 'local'),
+          scope: '교사 피드백',
+          feedback: appData.teacherFeedback.text.trim(),
+          createdAt: appData.teacherFeedback.updatedAt || '',
+          studentMemo: '',
+          studentMemoAt: ''
+        }];
+      }
+      return [];
+    }
+
+    function renderStudentFeedbackHistory() {
+      const wrap = document.getElementById('student-feedback-history-list');
+      const timeEl = document.getElementById('teacher-feedback-time');
+      const list = getNormalizedStudentFeedbackList();
+
+      if (!list.length) {
+        timeEl.textContent = '';
+        wrap.innerHTML = `
+          <div class="text-sm font-semibold text-slate-700 bg-white border border-blue-200 rounded-lg p-3.5">
+            아직 등록된 선생님 피드백이 없습니다. 하단 <strong>[선생님께 제출하기]</strong> 후 선생님이 점검하시면 이곳에 피드백이 누적 저장되며, 각 피드백 아래에 나의 메모를 남길 수 있습니다.
+          </div>
+        `;
+        return;
+      }
+
+      timeEl.textContent = `총 ${list.length}건 · 최근 ${list[0].createdAt || ''}`;
+      wrap.innerHTML = list.map((fb, idx) => `
+        <div class="bg-white border ${idx === 0 ? 'border-blue-500 ring-1 ring-blue-300' : 'border-blue-200'} rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              ${idx === 0 ? '<span class="px-2 py-0.5 rounded bg-blue-800 text-white text-[11px] font-extrabold">최신</span>' : ''}
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">${escapeHtml(fb.scope || '피드백')}</span>
+              <span class="text-xs font-semibold text-slate-500">${escapeHtml(fb.createdAt || '')}</span>
+            </div>
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(fb.feedback)}</p>
+          <div class="pt-2 border-t border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="st-memo-${idx}" class="text-xs font-extrabold text-emerald-900">내 메모 (다짐 · 질문 · 답변)</label>
+              <span class="text-[11px] text-slate-500">${fb.studentMemoAt ? '저장됨: ' + escapeHtml(fb.studentMemoAt) : '아직 메모 없음'}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-1.5">
+              <input type="text" id="st-memo-${idx}" value="${escapeHtml(fb.studentMemo || '')}" maxlength="400" placeholder="선생님 피드백을 읽고 느낀 점이나 실천 다짐을 적어보세요." class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-700 focus:outline-none text-xs sm:text-sm" />
+              <button type="button" onclick="saveStudentFeedbackMemo(${idx})" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold shrink-0">메모 저장</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveStudentFeedbackMemo(idx) {
+      const list = getNormalizedStudentFeedbackList();
+      const fb = list[idx];
+      if (!fb) return;
+      const input = document.getElementById(`st-memo-${idx}`);
+      const memo = (input ? input.value : '').trim();
+
+      if (connState.mode === 'local' && !connState.gasUrl) {
+        if (!Array.isArray(appData.feedbackHistory) || !appData.feedbackHistory.length) {
+          appData.feedbackHistory = list;
+        }
+        appData.feedbackHistory[idx].studentMemo = memo;
+        appData.feedbackHistory[idx].studentMemoAt = new Date().toLocaleString('ko-KR');
+        saveData();
+        renderStudentFeedbackHistory();
+        showToast('피드백 메모를 저장했습니다.', 'success');
+        return;
+      }
+
+      try {
+        const res = await callGasApi('studentSaveFeedbackMemo', {
+          studentId: appData.profile.studentId,
+          passwordHash: currentStudentPwHash,
+          feedbackId: fb.id,
+          memo
+        });
+        if (Array.isArray(res.feedbackHistory)) {
+          appData.feedbackHistory = res.feedbackHistory;
+        }
+        saveData();
+        renderStudentFeedbackHistory();
+        showToast('선생님 피드백에 나의 메모를 저장했습니다.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     // ==================== 학생 인터랙션 ====================
@@ -2400,6 +2504,7 @@
         if (res.nickname) appData.profile.nickname = res.nickname;
         if (typeof res.teacherChecked === 'boolean') appData.teacherChecked = res.teacherChecked;
         if (res.teacherFeedback) appData.teacherFeedback = res.teacherFeedback;
+        if (Array.isArray(res.feedbackHistory)) appData.feedbackHistory = res.feedbackHistory;
         saveData(); renderAll();
         await refreshRanking();
         showToast('선생님께 성공적으로 제출되었습니다.', 'success');
@@ -2415,8 +2520,9 @@
         if (res.nickname) appData.profile.nickname = res.nickname;
         appData.teacherChecked = Boolean(res.teacherChecked);
         if (res.teacherFeedback) appData.teacherFeedback = res.teacherFeedback;
+        if (Array.isArray(res.feedbackHistory)) appData.feedbackHistory = res.feedbackHistory;
         saveData(); renderAll();
-        showToast(res.teacherFeedback && res.teacherFeedback.text ? '선생님 피드백을 불러왔습니다.' : '아직 등록된 피드백이 없습니다.', 'success');
+        showToast((res.feedbackHistory && res.feedbackHistory.length) || (res.teacherFeedback && res.teacherFeedback.text) ? '최신 피드백 이력을 불러왔습니다.' : '아직 등록된 피드백이 없습니다.', 'success');
       } catch (err) { showToast(err.message, 'error'); }
     }
 
@@ -2644,7 +2750,7 @@
       if (!s) return;
       teacherState.selectedStudent = s;
       document.getElementById('teacher-detail-title').textContent = `${s.studentId} ${s.studentName} (${s.nickname || '별명없음'}) 점검`;
-      document.getElementById('teacher-fb-input').value = s.teacherFeedback || '';
+      document.getElementById('teacher-fb-input').value = '';
       document.getElementById('teacher-checked-checkbox').checked = Boolean(s.teacherChecked);
       document.getElementById('teacher-ai-note').value = '';
       document.getElementById('teacher-ai-status').textContent = '';
@@ -2658,13 +2764,24 @@
       else setTonePreset(10, 35, 55);
 
       let snap = null;
+      let fbHistory = [];
       try {
-        if (teacherState.localPreview && s._localKey) snap = loadProfileByKey(s._localKey);
-        else {
+        if (teacherState.localPreview && s._localKey) {
+          snap = loadProfileByKey(s._localKey);
+          if (snap) {
+            fbHistory = Array.isArray(snap.feedbackHistory) && snap.feedbackHistory.length
+              ? snap.feedbackHistory
+              : (snap.teacherFeedback && snap.teacherFeedback.text ? [{ id: 'local_0', scope: '교사 피드백', feedback: snap.teacherFeedback.text, createdAt: snap.teacherFeedback.updatedAt || '', studentMemo: '', studentMemoAt: '' }] : []);
+          }
+        } else {
           const res = await callGasApi('teacherGetStudent', { pinHash: teacherState.pinHash, studentId: s.studentId, studentName: s.studentName });
           snap = res.snapshotJson ? JSON.parse(res.snapshotJson) : null;
+          fbHistory = Array.isArray(res.feedbackHistory) ? res.feedbackHistory : [];
         }
       } catch (err) { showToast(err.message, 'error'); }
+
+      teacherState.selectedFeedbackHistory = fbHistory;
+      renderTeacherFeedbackHistory();
 
       let html = '';
       if (snap && snap.days) {
@@ -2714,25 +2831,101 @@
       } finally { btn.disabled = false; btn.textContent = 'AI 피드백 자동 생성'; }
     }
 
+    function renderTeacherFeedbackHistory() {
+      const list = Array.isArray(teacherState.selectedFeedbackHistory) ? teacherState.selectedFeedbackHistory : [];
+      document.getElementById('teacher-fb-history-count').textContent = `총 ${list.length}건`;
+      const wrap = document.getElementById('teacher-feedback-history-list');
+      if (!list.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 이 학생에게 저장된 피드백 이력이 없습니다.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map((fb, idx) => `
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-bold">${escapeHtml(fb.scope || '피드백')}</span>
+              <span class="text-slate-500 font-semibold">${escapeHtml(fb.createdAt || '')}</span>
+            </div>
+            <button type="button" onclick="deleteTeacherFeedbackByIndex(${idx})" class="text-[11px] font-bold text-rose-700 hover:underline">삭제</button>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
+          ${fb.studentMemo ? `
+            <div class="mt-1.5 p-2 rounded-md bg-emerald-50 border border-emerald-400 text-emerald-950">
+              <span class="font-extrabold">학생 메모:</span> ${escapeHtml(fb.studentMemo)}
+              <span class="text-[10px] text-emerald-700 ml-1">${escapeHtml(fb.studentMemoAt || '')}</span>
+            </div>
+          ` : '<div class="text-[11px] text-slate-400">학생 메모 없음</div>'}
+        </div>
+      `).join('');
+    }
+
+    async function deleteTeacherFeedbackByIndex(idx) {
+      const s = teacherState.selectedStudent;
+      const list = teacherState.selectedFeedbackHistory || [];
+      const fb = list[idx];
+      if (!s || !fb || !confirm('이 피드백 기록을 삭제할까요?')) return;
+
+      if (teacherState.localPreview && s._localKey) {
+        const d = loadProfileByKey(s._localKey);
+        if (d) {
+          d.feedbackHistory = (d.feedbackHistory || []).filter((x) => x.id !== fb.id);
+          const latest = d.feedbackHistory[0];
+          d.teacherFeedback = latest ? { text: latest.feedback, updatedAt: latest.createdAt } : { text: '', updatedAt: '' };
+          localStorage.setItem(s._localKey, JSON.stringify(d));
+          teacherState.selectedFeedbackHistory = d.feedbackHistory;
+          if (s._localKey === activeStorageKey) { appData = d; renderAll(); }
+        }
+        renderTeacherFeedbackHistory();
+        await refreshTeacherAll();
+        return;
+      }
+
+      try {
+        const res = await callGasApi('teacherDeleteFeedback', {
+          pinHash: teacherState.pinHash,
+          feedbackId: fb.id,
+          studentId: s.studentId,
+          studentName: s.studentName
+        });
+        teacherState.selectedFeedbackHistory = Array.isArray(res.feedbackHistory) ? res.feedbackHistory : [];
+        renderTeacherFeedbackHistory();
+        await refreshTeacherAll();
+        showToast('피드백 기록을 삭제했습니다.', 'info');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
     async function saveTeacherFeedback() {
       const s = teacherState.selectedStudent;
       if (!s) return;
       const text = document.getElementById('teacher-fb-input').value.trim();
       const teacherChecked = document.getElementById('teacher-checked-checkbox').checked;
+      const scopeLabel = aiFeedbackScope === 'daily' ? '일간 달성' : aiFeedbackScope === 'weekly' ? '주간 달성' : '전체 달성';
       try {
         if (teacherState.localPreview && s._localKey) {
           const d = loadProfileByKey(s._localKey) || createEmptyData(s.studentId, s.studentName, s.className, '', '', s.nickname);
-          d.teacherFeedback = { text, updatedAt: new Date().toLocaleString('ko-KR') };
+          const nowStr = new Date().toLocaleString('ko-KR');
+          if (!Array.isArray(d.feedbackHistory)) d.feedbackHistory = [];
+          if (text) {
+            d.feedbackHistory.unshift({ id: genId('fb'), scope: scopeLabel, feedback: text, createdAt: nowStr, studentMemo: '', studentMemoAt: '' });
+            d.teacherFeedback = { text, updatedAt: nowStr };
+          }
           d.teacherChecked = teacherChecked;
           localStorage.setItem(s._localKey, JSON.stringify(d));
+          teacherState.selectedFeedbackHistory = d.feedbackHistory;
           if (s._localKey === activeStorageKey) { appData = d; renderAll(); }
         } else {
-          await callGasApi('teacherSaveFeedback', {
+          const res = await callGasApi('teacherSaveFeedback', {
             pinHash: teacherState.pinHash, studentId: s.studentId, studentName: s.studentName,
-            feedback: text, teacherChecked
+            feedback: text, scopeLabel, teacherChecked
           });
+          if (Array.isArray(res.feedbackHistory)) {
+            teacherState.selectedFeedbackHistory = res.feedbackHistory;
+          }
         }
-        showToast('확인 상태와 피드백을 저장하여 학생에게 전달했습니다.', 'success');
+        document.getElementById('teacher-fb-input').value = '';
+        updateFeedbackCharCount();
+        renderTeacherFeedbackHistory();
+        showToast('확인 상태와 피드백을 누적 저장하여 학생에게 전달했습니다.', 'success');
         await refreshTeacherAll();
       } catch (err) { showToast(err.message, 'error'); }
     }
