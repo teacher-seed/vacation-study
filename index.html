@@ -518,10 +518,29 @@
                 <span id="teacher-ai-status" class="text-xs font-bold text-blue-800"></span>
               </div>
 
-              <!-- 칭찬 / 격려 / 야단침 비율(%) 컨트롤 -->
-              <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3">
+              <!-- 분석 범위(일간/주간/전체) · 글자 수(100/200/300자) · 칭찬/격려/야단침 비율(%) 컨트롤 -->
+              <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-200">
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-extrabold text-slate-700">1. 피드백 평가 범위 선택</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button type="button" id="ai-scope-daily" onclick="setAiScope('daily')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">일간 달성</button>
+                      <button type="button" id="ai-scope-weekly" onclick="setAiScope('weekly')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">주간 달성</button>
+                      <button type="button" id="ai-scope-overall" onclick="setAiScope('overall')" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">전체 달성</button>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-extrabold text-slate-700">2. 피드백 글자 수 선택</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button type="button" id="ai-len-100" onclick="setAiMaxChars(100)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">100자 이내</button>
+                      <button type="button" id="ai-len-200" onclick="setAiMaxChars(200)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">200자 이내</button>
+                      <button type="button" id="ai-len-300" onclick="setAiMaxChars(300)" class="py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition">300자 이내</button>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-sm font-extrabold text-slate-900">피드백 성향 비율 설정 (총 100%)</span>
+                  <span class="text-xs font-extrabold text-slate-700">3. 피드백 성향 비율 설정 (총 100%)</span>
                   <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="setTonePreset(60, 30, 10)" class="px-2.5 py-1 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-xs font-bold">칭찬 중심 (60/30/10)</button>
                     <button type="button" onclick="setTonePreset(40, 40, 20)" class="px-2.5 py-1 rounded bg-white border border-slate-400 text-slate-800 text-xs font-bold">균형 지도 (40/40/20)</button>
@@ -553,12 +572,17 @@
                 <div class="flex flex-col sm:flex-row gap-2">
                   <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 반영 메모 (선택 · 예: 영어 단어 밀림 지적, 수학 꾸준히 잘함)" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm" />
                   <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shrink-0">
-                    비율대로 AI 피드백 자동 생성
+                    AI 피드백 자동 생성
                   </button>
                 </div>
               </div>
 
-              <textarea id="teacher-fb-input" rows="4" maxlength="800" placeholder="위 버튼으로 AI 피드백을 자동 생성하거나 직접 입력하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
+              <div class="space-y-1">
+                <textarea id="teacher-fb-input" rows="4" maxlength="800" oninput="updateFeedbackCharCount()" placeholder="위 버튼으로 AI 피드백을 자동 생성하거나 직접 입력하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
+                <div class="flex justify-end">
+                  <span id="teacher-fb-char-count" class="text-xs font-bold text-slate-600">0자 / 200자 이내</span>
+                </div>
+              </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs text-slate-600">전송된 피드백은 학생 화면 상단의 <strong>[선생님 점검 및 피드백]</strong> 박스에 바로 표시됩니다.</span>
@@ -2562,6 +2586,40 @@
       updateToneLabels();
     }
 
+    let aiFeedbackScope = 'overall'; // 'daily' | 'weekly' | 'overall'
+    let aiFeedbackMaxChars = 200;    // 100 | 200 | 300
+
+    function setAiScope(scope) {
+      aiFeedbackScope = scope;
+      ['daily', 'weekly', 'overall'].forEach((k) => {
+        const btn = document.getElementById(`ai-scope-${k}`);
+        if (!btn) return;
+        btn.className = k === scope
+          ? 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-slate-900 text-white border-slate-900 transition'
+          : 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+      });
+    }
+
+    function setAiMaxChars(limit) {
+      aiFeedbackMaxChars = limit;
+      [100, 200, 300].forEach((n) => {
+        const btn = document.getElementById(`ai-len-${n}`);
+        if (!btn) return;
+        btn.className = n === limit
+          ? 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-slate-900 text-white border-slate-900 transition'
+          : 'py-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+      });
+      updateFeedbackCharCount();
+    }
+
+    function updateFeedbackCharCount() {
+      const len = (document.getElementById('teacher-fb-input').value || '').length;
+      const el = document.getElementById('teacher-fb-char-count');
+      if (!el) return;
+      el.textContent = `현재 ${len}자 / 선택 기준 ${aiFeedbackMaxChars}자 이내`;
+      el.className = len > aiFeedbackMaxChars ? 'text-xs font-bold text-rose-700' : 'text-xs font-bold text-slate-600';
+    }
+
     function updateToneLabels() {
       document.getElementById('tone-praise-label').textContent = `${document.getElementById('tone-praise').value}%`;
       document.getElementById('tone-encourage-label').textContent = `${document.getElementById('tone-encourage').value}%`;
@@ -2577,6 +2635,9 @@
       document.getElementById('teacher-checked-checkbox').checked = Boolean(s.teacherChecked);
       document.getElementById('teacher-ai-note').value = '';
       document.getElementById('teacher-ai-status').textContent = '';
+      setAiScope(aiFeedbackScope);
+      setAiMaxChars(aiFeedbackMaxChars);
+      updateFeedbackCharCount();
 
       // 학생 달성률에 따라 기본 칭찬/격려/야단침 추천 비율 자동 제안
       if (s.totalRate >= 80) setTonePreset(60, 30, 10);
@@ -2618,23 +2679,26 @@
       const encouragePct = Number(document.getElementById('tone-encourage').value);
       const scoldPct = Number(document.getElementById('tone-scold').value);
 
+      const scopeLabel = aiFeedbackScope === 'daily' ? '일간 달성' : aiFeedbackScope === 'weekly' ? '주간 달성' : '전체 달성';
       btn.disabled = true; btn.textContent = 'AI 작성 중...';
-      statusEl.textContent = `칭찬 ${praisePct}% · 격려 ${encouragePct}% · 야단침 ${scoldPct}% 비율로 분석 중...`;
+      statusEl.textContent = `[${scopeLabel} · ${aiFeedbackMaxChars}자 이내] 칭찬 ${praisePct}% · 격려 ${encouragePct}% · 야단침 ${scoldPct}% 분석 중...`;
       try {
         const res = await callGasApi('teacherGenerateFeedback', {
           pinHash: teacherState.pinHash,
           studentId: s.studentId, studentName: s.studentName,
+          scope: aiFeedbackScope, maxChars: aiFeedbackMaxChars,
           praisePct, encouragePct, scoldPct,
           teacherNote: document.getElementById('teacher-ai-note').value.trim()
         });
         document.getElementById('teacher-fb-input').value = res.feedback || '';
         document.getElementById('teacher-checked-checkbox').checked = true;
-        statusEl.textContent = 'AI 초안 완료 · 확인 후 [확인 저장 및 학생에게 전송]을 누르세요.';
-        showToast('비율 맞춤 AI 피드백을 생성했습니다.', 'success');
+        updateFeedbackCharCount();
+        statusEl.textContent = `AI 초안 완료 (${scopeLabel} · ${(res.feedback || '').length}자) · 확인 후 전송하세요.`;
+        showToast('맞춤 AI 피드백을 생성했습니다.', 'success');
       } catch (err) {
         statusEl.textContent = '';
         showToast(err.message, 'error');
-      } finally { btn.disabled = false; btn.textContent = '비율대로 AI 피드백 자동 생성'; }
+      } finally { btn.disabled = false; btn.textContent = 'AI 피드백 자동 생성'; }
     }
 
     async function saveTeacherFeedback() {
