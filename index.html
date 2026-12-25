@@ -680,11 +680,32 @@
             <button type="button" onclick="document.getElementById('teacher-detail-panel').classList.add('hidden')" class="text-xs font-bold text-slate-600 underline">상세 닫기</button>
           </div>
           <div id="teacher-detail-content" class="space-y-3 text-sm"></div>
-          <div class="pt-2 border-t border-slate-300 space-y-2">
-            <label for="teacher-fb-input" class="block text-sm font-extrabold text-slate-900">담당 교사 피드백 남기기 (학생 화면에 표시됨)</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="text" id="teacher-fb-input" maxlength="300" placeholder="예: 미적분2 계획 실천이 매우 우수합니다. 오답 정리 시간을 10분 더 확보해 보세요." class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-sm" />
-              <button type="button" onclick="saveTeacherFeedback()" class="px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-bold shrink-0">피드백 저장</button>
+          <div class="pt-3 border-t border-slate-300 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="teacher-fb-input" class="text-sm font-extrabold text-slate-900">담당 교사 피드백 (학생 화면에 표시됨)</label>
+              <span class="text-xs font-semibold text-slate-600">실천 기록·미완료 사유·회고 기반 AI 초안 자동 생성 지원</span>
+            </div>
+
+            <!-- AI 맞춤 피드백 자동 작성 컨트롤 -->
+            <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <select id="teacher-ai-style" class="sm:col-span-4 px-2.5 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800">
+                  <option value="coaching">구체적 학습 코칭형 (기본)</option>
+                  <option value="encourage">따뜻한 격려·동기부여형</option>
+                  <option value="concise">간결한 핵심 요약형</option>
+                </select>
+                <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 강조 메모 (선택 · 예: 수학 오답 정리 강조)" class="sm:col-span-5 px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs sm:text-sm" />
+                <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="sm:col-span-3 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition">
+                  AI 맞춤 피드백 작성
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500">생성된 초안을 선생님이 직접 검토·수정한 뒤 아래 [피드백 저장]을 눌러 학생에게 전달하세요.</p>
+            </div>
+
+            <textarea id="teacher-fb-input" rows="4" maxlength="800" placeholder="직접 입력하거나 위의 [AI 맞춤 피드백 작성] 버튼을 눌러 초안을 자동 생성하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span id="teacher-ai-status" class="text-xs font-semibold text-slate-600"></span>
+              <button type="button" onclick="saveTeacherFeedback()" class="px-5 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-extrabold shrink-0">피드백 저장</button>
             </div>
           </div>
         </div>
@@ -2492,6 +2513,8 @@
 
         document.getElementById('teacher-detail-title').textContent = `${studentId} ${studentName} 학습 실천 상세 점검`;
         document.getElementById('teacher-fb-input').value = (summary && summary.teacherFeedback) || '';
+        document.getElementById('teacher-ai-note').value = '';
+        document.getElementById('teacher-ai-status').textContent = '';
 
         let detailHtml = '';
         if (snap && snap.days) {
@@ -2527,6 +2550,38 @@
         document.getElementById('teacher-detail-panel').classList.remove('hidden');
       } catch (err) {
         showToast(err.message, 'error');
+      }
+    }
+
+    async function generateAiFeedback() {
+      if (!teacherState.selectedStudent) return;
+      const btn = document.getElementById('btn-ai-feedback');
+      const statusEl = document.getElementById('teacher-ai-status');
+      const style = document.getElementById('teacher-ai-style').value;
+      const teacherNote = document.getElementById('teacher-ai-note').value.trim();
+
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'AI 분석 중...';
+      statusEl.textContent = '학생의 달성률·과목별 현황·미완료 사유·회고를 분석하고 있습니다...';
+
+      try {
+        const res = await callGasApi('teacherGenerateFeedback', {
+          pinHash: teacherState.pinHash,
+          studentId: teacherState.selectedStudent.studentId,
+          studentName: teacherState.selectedStudent.studentName,
+          style,
+          teacherNote
+        });
+        document.getElementById('teacher-fb-input').value = res.feedback || '';
+        statusEl.textContent = `AI 초안 작성 완료 (${res.model || 'Gemini'}) · 검토 후 [피드백 저장]을 눌러주세요.`;
+        showToast('AI 맞춤 피드백 초안을 작성했습니다. 확인 후 저장해 주세요.', 'success');
+      } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
       }
     }
 
