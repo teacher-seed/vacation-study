@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>방학 중 자기주도학습 계획표 및 실천 점검</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+              600: '#475569'
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .day-strip::-webkit-scrollbar { height: 6px; }
+    .day-strip::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 3px; }
+    .day-strip::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 3px; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #app-root, #toast-container, .modal-overlay { display: none !important; }
+      #print-report-root { display: block !important; }
+      .print-break-avoid { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900">
+  <!-- 토스트 알림 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm print:hidden" aria-live="polite"></div>
+
+  <!-- 메인 앱 래퍼 -->
+  <div id="app-root" class="min-h-screen flex flex-col">
+    <!-- 상단 공식 헤더 -->
+    <header class="bg-slate-900 text-white border-b-4 border-slate-700 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">방학 중 자기주도학습 계획표</h1>
+            <p class="text-xs sm:text-sm text-slate-300" id="header-profile-summary">학번과 이름을 설정하여 학습 계획을 시작하세요.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-600">
+            <span class="w-2 h-2 rounded-full bg-slate-400" id="sync-status-dot"></span>
+            <span id="sync-status-text">로컬 저장 모드</span>
+          </span>
+          <button type="button" onclick="openModal('modal-profile')" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-white transition">
+            기본정보·기간
+          </button>
+          <button type="button" onclick="submitToGoogleSheet()" id="btn-header-submit" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-sm font-bold text-white transition">
+            선생님께 제출
+          </button>
+          <button type="button" onclick="openModal('modal-teacher')" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-sm font-bold transition">
+            교사 점검·연동
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 고정 배너: 다음 학기 핵심 목표 & 나만의 공부 규칙 -->
+    <section class="bg-white border-b border-slate-300 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-block px-2.5 py-0.5 text-xs font-bold bg-slate-900 text-white rounded">고정 안내</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">다음 학기 핵심 목표 &amp; 나만의 공부 규칙</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleGoalsBanner()" id="btn-toggle-goals" class="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded">
+              접기
+            </button>
+            <button type="button" onclick="openModal('modal-goals')" class="px-3 py-1 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded">
+              목표·규칙 수정
+            </button>
+          </div>
+        </div>
+        <div id="goals-banner-body" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-7 bg-slate-50 border border-slate-300 rounded-lg p-3">
+            <div class="text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5">다음 학기 핵심 목표 (최대 3개)</div>
+            <ol id="banner-goals-list" class="space-y-1 text-sm sm:text-base font-medium text-slate-900 list-decimal list-inside"></ol>
+          </div>
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-300 rounded-lg p-3">
+            <div class="text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5">나만의 공부 규칙</div>
+            <p id="banner-rules-text" class="text-sm sm:text-base text-slate-800 whitespace-pre-line leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 교사 피드백 배너 (피드백이 있을 때만 표시) -->
+        <div id="teacher-feedback-banner" class="hidden mt-3 bg-blue-50 border-2 border-blue-700 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-blue-900">담당 교사 점검 피드백 <span id="teacher-feedback-time" class="font-normal text-blue-700 ml-1"></span></div>
+            <p id="teacher-feedback-text" class="text-sm sm:text-base font-semibold text-slate-900 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="fetchTeacherFeedback()" class="self-start sm:self-center px-3 py-1.5 text-xs font-bold bg-blue-800 hover:bg-blue-700 text-white rounded shrink-0">
+            피드백 새로고침
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- 상단 탭 및 백업/출력 툴바 -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <nav class="inline-flex bg-white border-2 border-slate-300 rounded-xl p-1 self-start" role="tablist" aria-label="보기 전환">
+          <button type="button" id="tab-daily" onclick="switchView('daily')" class="px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-base font-bold transition">
+            일간 계획·점검
+          </button>
+          <button type="button" id="tab-weekly" onclick="switchView('weekly')" class="px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-base font-bold transition">
+            주간 계획표
+          </button>
+          <button type="button" id="tab-dashboard" onclick="switchView('dashboard')" class="px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-base font-bold transition">
+            진행률 대시보드
+          </button>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openModal('modal-routine')" class="px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+            + 공부 루틴 일괄 등록
+          </button>
+          <button type="button" onclick="openModal('modal-subjects')" class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 text-sm font-bold transition">
+            과목 관리
+          </button>
+          <button type="button" onclick="openModal('modal-backup')" class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border-2 border-slate-300 text-sm font-bold transition">
+            백업·엑셀·인쇄
+          </button>
+        </div>
+      </div>
+
+      <!-- 요약 지표 4카드 (항상 상단에 한눈에 확인) -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="핵심 실천 지표">
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">전체 방학 달성률</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-total-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</span>
+            <span id="kpi-total-count" class="text-xs font-semibold text-slate-600">0 / 0건</span>
+          </div>
+          <div class="mt-2.5 w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="kpi-total-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">이번 주 달성률</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-week-rate" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</span>
+            <span id="kpi-week-range" class="text-xs font-semibold text-slate-600">-</span>
+          </div>
+          <div class="mt-2.5 w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="kpi-week-bar" class="h-full bg-slate-800 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">연속 실천일 (Streak)</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="kpi-streak" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0일</span>
+            <span id="kpi-best-streak" class="text-xs font-semibold text-slate-600">최장 0일</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-600">1건 이상 완료/부분완료한 연속 일수</p>
+        </div>
+
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4">
+          <div class="text-xs sm:text-sm font-bold text-slate-600">상태별 현황</div>
+          <div class="mt-2 grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-emerald-50 border border-emerald-600 rounded-lg py-1.5">
+              <div class="text-[11px] font-bold text-emerald-800">완료</div>
+              <div id="kpi-done-count" class="text-base sm:text-lg font-extrabold text-emerald-900">0</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-600 rounded-lg py-1.5">
+              <div class="text-[11px] font-bold text-amber-800">부분</div>
+              <div id="kpi-partial-count" class="text-base sm:text-lg font-extrabold text-amber-900">0</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-600 rounded-lg py-1.5">
+              <div class="text-[11px] font-bold text-rose-800">미완료</div>
+              <div id="kpi-pending-count" class="text-base sm:text-lg font-extrabold text-rose-900">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 1: 일간 계획·점검 ================= -->
+      <section id="view-daily" class="space-y-4">
+        <!-- 날짜 내비게이션 바 -->
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="moveSelectedDate(-1)" class="px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-900 font-bold text-sm">
+                &larr; 이전 날
+              </button>
+              <div class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-center min-w-[190px]">
+                <div id="selected-date-label" class="text-base sm:text-lg font-extrabold">-</div>
+                <div id="selected-date-sub" class="text-xs text-slate-300">-</div>
+              </div>
+              <button type="button" onclick="moveSelectedDate(1)" class="px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 text-slate-900 font-bold text-sm">
+                다음 날 &rarr;
+              </button>
+              <button type="button" onclick="jumpToToday()" class="px-3 py-2.5 rounded-lg border-2 border-slate-700 bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm">
+                오늘
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="date" id="date-jump-input" onchange="selectDate(this.value)" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold text-slate-900" aria-label="날짜 직접 이동" />
+              <button type="button" onclick="carryOverAllIncomplete()" class="px-3.5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">
+                미완료 일괄 내일로 미루기
+              </button>
+            </div>
+          </div>
+
+          <!-- 방학 전체 날짜 빠른 선택 스트립 -->
+          <div id="vacation-day-strip" class="day-strip flex gap-1.5 overflow-x-auto pb-1.5 pt-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- 좌측: 하루 계획 추가 + 기본 과목 프리셋 -->
+          <div class="lg:col-span-4 bg-white border-2 border-slate-300 rounded-xl p-4 space-y-4">
+            <div class="border-b border-slate-200 pb-2.5">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">하루 학습 계획 추가</h3>
+              <p class="text-xs text-slate-600 mt-0.5">기본 과목 프리셋을 누르면 과목과 예시 분량이 자동 입력됩니다.</p>
+            </div>
+
+            <!-- 기본 과목 템플릿 프리셋 -->
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-1.5">기본 과목 예습 프리셋</div>
+              <div id="preset-buttons" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <form id="add-item-form" onsubmit="handleAddItem(event)" class="space-y-3">
+              <div>
+                <label for="item-subject" class="block text-sm font-bold text-slate-800 mb-1">과목</label>
+                <select id="item-subject" required class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-base font-semibold text-slate-900 focus:border-slate-900 focus:outline-none"></select>
+              </div>
+              <div>
+                <label for="item-title" class="block text-sm font-bold text-slate-800 mb-1">학습 내용 (교재명 / 단원 / 분량)</label>
+                <input type="text" id="item-title" required maxlength="140" placeholder="예: 개념원리 확률과통계 1단원 순열 15문제" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base text-slate-900 focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label for="item-minutes" class="block text-sm font-bold text-slate-800 mb-1">목표 시간 (분)</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="item-minutes" min="5" max="600" step="5" value="60" required class="w-28 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-bold text-slate-900 focus:border-slate-900 focus:outline-none" />
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" onclick="setQuickMinutes(30)" class="px-2.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md">30분</button>
+                    <button type="button" onclick="setQuickMinutes(50)" class="px-2.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md">50분</button>
+                    <button type="button" onclick="setQuickMinutes(60)" class="px-2.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md">60분</button>
+                    <button type="button" onclick="setQuickMinutes(90)" class="px-2.5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-md">90분</button>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">
+                이 날짜에 계획 등록
+              </button>
+            </form>
+          </div>
+
+          <!-- 우측: 해당 날짜 계획 목록 + 원클릭 실천 점검 + 오늘의 한 줄 회고 -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="bg-white border-2 border-slate-300 rounded-xl p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">오늘의 학습 실천 점검</h3>
+                  <p id="daily-summary-line" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">등록된 계획이 없습니다.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold">
+                  <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-900 border border-emerald-400">완료</span>
+                  <span class="px-2 py-1 rounded bg-amber-100 text-amber-900 border border-amber-400">부분 완료</span>
+                  <span class="px-2 py-1 rounded bg-rose-100 text-rose-900 border border-rose-400">미완료</span>
+                </div>
+              </div>
+
+              <div id="daily-items-list" class="space-y-3"></div>
+            </div>
+
+            <!-- 오늘의 한 줄 회고 -->
+            <div class="bg-white border-2 border-slate-300 rounded-xl p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="daily-reflection-input" class="text-base font-extrabold text-slate-900">오늘의 한 줄 회고 (자기성찰)</label>
+                <span id="reflection-saved-badge" class="text-xs font-semibold text-slate-500">자동 저장됨</span>
+              </div>
+              <textarea id="daily-reflection-input" rows="2" maxlength="300" oninput="handleReflectionChange(this.value)" placeholder="오늘 잘 실천한 점, 어려웠던 부분, 내일 보완할 점을 간략히 기록하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-base text-slate-900 focus:border-slate-900 focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: 주간 계획표 ================= -->
+      <section id="view-weekly" class="hidden space-y-4">
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="moveSelectedDate(-7)" class="px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-sm">
+              &larr; 지난 주
+            </button>
+            <div id="weekly-range-title" class="px-4 py-2 bg-slate-900 text-white rounded-lg font-extrabold text-sm sm:text-base">-</div>
+            <button type="button" onclick="moveSelectedDate(7)" class="px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-sm">
+              다음 주 &rarr;
+            </button>
+          </div>
+          <div id="weekly-summary-badge" class="text-sm font-bold text-slate-700">-</div>
+        </div>
+
+        <div id="weekly-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 gap-3"></div>
+      </section>
+
+      <!-- ================= VIEW 3: 진행률 대시보드 ================= -->
+      <section id="view-dashboard" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- 과목별 완료 현황 -->
+          <div class="lg:col-span-7 bg-white border-2 border-slate-300 rounded-xl p-5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">과목별 완료 현황</h3>
+                <p class="text-xs text-slate-600 mt-0.5">완료 100%, 부분 완료 50% 가중치로 달성률을 계산합니다.</p>
+              </div>
+              <span id="dash-total-hours" class="px-3 py-1 rounded-md bg-slate-100 border border-slate-300 text-xs font-bold text-slate-800">총 계획 0시간</span>
+            </div>
+            <div id="subject-progress-list" class="space-y-4"></div>
+          </div>
+
+          <!-- 미완료 사유 분석 & 최근 회고 -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white border-2 border-slate-300 rounded-xl p-5">
+              <h3 class="text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2.5 mb-3">미완료·부분완료 주요 사유</h3>
+              <div id="reason-breakdown-list" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white border-2 border-slate-300 rounded-xl p-5">
+              <h3 class="text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2.5 mb-3">최근 자기성찰 기록</h3>
+              <div id="recent-reflections-list" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 전체 방학 일별 달성 현황표 -->
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">방학 전체 일별 실천 현황</h3>
+              <p class="text-xs text-slate-600">날짜 카드를 누르면 해당 날짜의 상세 계획표로 바로 이동합니다.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold text-slate-700">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600"></span>80% 이상</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500"></span>40~79%</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500"></span>40% 미만</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-400"></span>계획 없음</span>
+            </div>
+          </div>
+          <div id="dashboard-calendar-grid" class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-10 gap-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="bg-white border-t border-slate-300 py-3.5 px-4 text-center text-xs text-slate-600">
+      방학 중 자기주도학습 계획표 및 실천 점검 시스템 · 브라우저 자동 저장(학번·이름별 분리) 및 Google Sheets 제출 지원
+    </footer>
+  </div>
+
+  <!-- ================= 인쇄용 A4 리포트 전용 DOM ================= -->
+  <div id="print-report-root" class="hidden"></div>
+
+  <!-- ================= 모달 1: 기본정보 및 방학 기간 설정 ================= -->
+  <div id="modal-profile" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">기본 정보 및 방학 기간 설정</h3>
+        <button type="button" onclick="closeModal('modal-profile')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+
+      <form id="profile-form" onsubmit="handleSaveProfile(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="prof-student-id" class="block text-sm font-bold text-slate-800 mb-1">학번 (필수)</label>
+            <input type="text" id="prof-student-id" required maxlength="20" placeholder="예: 20315" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-semibold" />
+          </div>
+          <div>
+            <label for="prof-student-name" class="block text-sm font-bold text-slate-800 mb-1">이름 (필수)</label>
+            <input type="text" id="prof-student-name" required maxlength="20" placeholder="예: 김민수" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label for="prof-class-name" class="block text-sm font-bold text-slate-800 mb-1">학년·반 (선택)</label>
+          <input type="text" id="prof-class-name" maxlength="20" placeholder="예: 2학년 3반" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="prof-start-date" class="block text-sm font-bold text-slate-800 mb-1">방학 시작일</label>
+            <input type="date" id="prof-start-date" required class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-semibold" />
+          </div>
+          <div>
+            <label for="prof-end-date" class="block text-sm font-bold text-slate-800 mb-1">방학 종료일</label>
+            <input type="date" id="prof-end-date" required class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-semibold" />
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+          학번과 이름 조합으로 데이터가 분리 저장됩니다. 같은 기기를 여러 학생이 사용해도 서로의 계획표가 덮어쓰이지 않습니다.
+        </p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">저장 및 계획표 생성</button>
+        </div>
+      </form>
+
+      <!-- 이 브라우저에 저장된 다른 학생 프로필 전환 -->
+      <div class="border-t border-slate-200 pt-3">
+        <div class="text-xs font-bold text-slate-700 mb-2">이 기기에 저장된 학생 프로필 빠른 전환</div>
+        <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 2: 핵심 목표 & 공부 규칙 ================= -->
+  <div id="modal-goals" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">다음 학기 핵심 목표 및 공부 규칙</h3>
+        <button type="button" onclick="closeModal('modal-goals')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+      <form onsubmit="handleSaveGoals(event)" class="space-y-3">
+        <div>
+          <label for="goal-1" class="block text-sm font-bold text-slate-800 mb-1">핵심 목표 1</label>
+          <input type="text" id="goal-1" maxlength="100" placeholder="예: 미적분2 수열의 극한~미분법 개념서 1회독 완료" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base" />
+        </div>
+        <div>
+          <label for="goal-2" class="block text-sm font-bold text-slate-800 mb-1">핵심 목표 2</label>
+          <input type="text" id="goal-2" maxlength="100" placeholder="예: 확률과통계 경우의 수 대표 유형 오답노트 정리" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base" />
+        </div>
+        <div>
+          <label for="goal-3" class="block text-sm font-bold text-slate-800 mb-1">핵심 목표 3</label>
+          <input type="text" id="goal-3" maxlength="100" placeholder="예: 매일 영어 어휘 40개 암기 및 국어 비문학 2지문" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base" />
+        </div>
+        <div>
+          <label for="study-rules-input" class="block text-sm font-bold text-slate-800 mb-1">나만의 공부 규칙</label>
+          <textarea id="study-rules-input" rows="3" maxlength="300" placeholder="예: 오전 9시 책상 착석, 공부 중 스마트폰 거실 보관, 밤 10시 실천 점검표 작성" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-goals')" class="px-4 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 모달 3: 자주 하는 공부 루틴 일괄 등록 ================= -->
+  <div id="modal-routine" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">자주 하는 공부 루틴 일괄 등록</h3>
+        <button type="button" onclick="closeModal('modal-routine')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+
+      <!-- 빠른 루틴 추천 프리셋 -->
+      <div class="bg-slate-50 border border-slate-300 rounded-lg p-3">
+        <div class="text-xs font-bold text-slate-700 mb-2">예습 루틴 프리셋 빠른 채우기</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="applyRoutinePreset('확률과통계 예습', '개념 정리 및 기본 문제 15문항', 60, [1,3,5])" class="px-2.5 py-2 text-left text-xs font-bold bg-white hover:bg-slate-100 border border-slate-300 rounded-md">확률과통계 예습 (월·수·금)</button>
+          <button type="button" onclick="applyRoutinePreset('미적분2 예습', '핵심 개념 복습 및 유형 문제 15문항', 70, [2,4,6])" class="px-2.5 py-2 text-left text-xs font-bold bg-white hover:bg-slate-100 border border-slate-300 rounded-md">미적분2 예습 (화·목·토)</button>
+          <button type="button" onclick="applyRoutinePreset('국어 예습', '문학·독서 기출 2지문 정독 및 분석', 50, [1,2,3,4,5])" class="px-2.5 py-2 text-left text-xs font-bold bg-white hover:bg-slate-100 border border-slate-300 rounded-md">국어 예습 (평일 매일)</button>
+          <button type="button" onclick="applyRoutinePreset('영어 예습', '필수 어휘 40개 암기 및 구문 독해 3지문', 50, [1,2,3,4,5])" class="px-2.5 py-2 text-left text-xs font-bold bg-white hover:bg-slate-100 border border-slate-300 rounded-md">영어 예습 (평일 매일)</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleBatchRoutine(event)" class="space-y-3.5">
+        <div>
+          <label for="routine-subject" class="block text-sm font-bold text-slate-800 mb-1">과목</label>
+          <select id="routine-subject" required class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-base font-semibold"></select>
+        </div>
+        <div>
+          <label for="routine-title" class="block text-sm font-bold text-slate-800 mb-1">학습 내용 (교재명 / 단원 / 분량)</label>
+          <input type="text" id="routine-title" required maxlength="140" placeholder="예: 수학 개념 복습 및 유형 15문제" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base" />
+        </div>
+        <div>
+          <label for="routine-minutes" class="block text-sm font-bold text-slate-800 mb-1">목표 시간 (분)</label>
+          <input type="number" id="routine-minutes" min="5" max="600" step="5" value="60" required class="w-32 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-base font-bold" />
+        </div>
+        <div>
+          <div class="text-sm font-bold text-slate-800 mb-1.5">반복 요일 선택</div>
+          <div id="routine-weekdays" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="routine-start" class="block text-xs font-bold text-slate-700 mb-1">적용 시작일</label>
+            <input type="date" id="routine-start" required onchange="updateRoutinePreview()" class="w-full px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="routine-end" class="block text-xs font-bold text-slate-700 mb-1">적용 종료일</label>
+            <input type="date" id="routine-end" required onchange="updateRoutinePreview()" class="w-full px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <input type="checkbox" id="routine-skip-dup" checked class="w-4 h-4 accent-slate-900" />
+          같은 날에 동일한 과목·내용이 이미 있으면 중복 건너뛰기
+        </label>
+        <div id="routine-preview-count" class="text-sm font-bold text-slate-900 bg-slate-100 border border-slate-300 rounded-lg px-3 py-2">
+          선택된 조건에 해당하는 날짜: 0일
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-routine')" class="px-4 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">일괄 등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 모달 4: 과목 관리 ================= -->
+  <div id="modal-subjects" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">과목 목록 관리</h3>
+        <button type="button" onclick="closeModal('modal-subjects')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+      <form onsubmit="handleAddSubject(event)" class="flex gap-2">
+        <input type="text" id="new-subject-input" required maxlength="30" placeholder="새 과목명 입력 (예: 물리학, 생명과학)" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shrink-0">추가</button>
+      </form>
+      <div id="subjects-manage-list" class="space-y-2"></div>
+      <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
+        <button type="button" onclick="resetDefaultSubjects()" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline">기본 과목 템플릿 복원</button>
+        <button type="button" onclick="closeModal('modal-subjects')" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 5: 데이터 백업 / 엑셀 / 인쇄 ================= -->
+  <div id="modal-backup" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">데이터 백업·엑셀·인쇄 리포트</h3>
+        <button type="button" onclick="closeModal('modal-backup')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+      <div class="space-y-3">
+        <div class="border-2 border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-slate-900">JSON 백업 저장 / 불러오기</div>
+            <p class="text-xs text-slate-600 mt-0.5">브라우저 캐시 삭제 대비 및 다른 기기 이전용 전체 백업 파일</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="exportJSON()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">JSON 저장</button>
+            <label class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border-2 border-slate-400 text-slate-900 text-xs font-bold cursor-pointer">
+              JSON 불러오기
+              <input type="file" id="json-import-input" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="border-2 border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-slate-900">CSV(엑셀용) 다운로드</div>
+            <p class="text-xs text-slate-600 mt-0.5">한글 깨짐 방지(UTF-8 BOM) 적용 · 날짜별 계획/실천/회고 표</p>
+          </div>
+          <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">CSV 다운로드</button>
+        </div>
+
+        <div class="border-2 border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-slate-900">인쇄용 리포트 출력 (A4 최적화)</div>
+            <p class="text-xs text-slate-600 mt-0.5">목표·달성률·과목별 현황·일별 점검표·교사 확인란 포함</p>
+          </div>
+          <button type="button" onclick="printA4Report()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0">A4 인쇄 / PDF</button>
+        </div>
+
+        <div class="border-2 border-emerald-300 bg-emerald-50 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold text-emerald-950">Google Sheets 선생님께 제출</div>
+            <p class="text-xs text-emerald-800 mt-0.5" id="backup-last-submit">아직 제출 기록이 없습니다.</p>
+          </div>
+          <button type="button" onclick="submitToGoogleSheet()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shrink-0">지금 제출하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 모달 6: 교사 공유 점검 및 Google Sheets 연동 ================= -->
+  <div id="modal-teacher" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-800 rounded-xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">교사 공유 점검 및 Google Sheets 연동</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Vercel 프록시(/api/gas) 자동 감지 또는 Google Apps Script 웹 앱 URL 직접 연동 지원</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-teacher')" class="px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-sm font-bold">닫기</button>
+      </div>
+
+      <!-- 연동 설정 박스 -->
+      <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-extrabold text-slate-900">1. Google Apps Script / Vercel 연동 상태</span>
+          <span id="modal-conn-badge" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-200 text-slate-800">확인 중...</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="gas-url-input" placeholder="직접 연동 시 GAS 웹 앱 URL 입력 (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-sm" />
+          <button type="button" onclick="saveGasUrlSetting()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shrink-0">URL 저장·연결 테스트</button>
+        </div>
+        <p class="text-xs text-slate-600">
+          GitHub-Vercel로 배포하고 Vercel 환경변수에 <code>GAS_WEBAPP_URL</code>을 등록하면 위 URL을 비워두어도 자동으로 보안 프록시(<code>/api/gas</code>)로 연결됩니다.
+        </p>
+      </div>
+
+      <!-- 교사 PIN 인증 영역 -->
+      <div id="teacher-auth-box" class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
+        <div class="text-sm font-extrabold text-slate-900">2. 교사 공유 점검 대시보드 로그인</div>
+        <form onsubmit="handleTeacherLogin(event)" class="flex flex-col sm:flex-row gap-2">
+          <input type="password" id="teacher-pin-input" required placeholder="교사 관리자 PIN 입력" class="flex-1 px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-base font-bold" />
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shrink-0">제출 현황 불러오기</button>
+        </form>
+        <p class="text-xs text-slate-500">교사 PIN은 Apps Script 스크립트 속성(<code>TEACHER_PIN</code>)에서 설정할 수 있습니다.</p>
+      </div>
+
+      <!-- 교사 대시보드 본문 (인증 후 표시) -->
+      <div id="teacher-dashboard-box" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="teacher-search-input" oninput="renderTeacherTable()" placeholder="학번·이름·반 검색" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+            <select id="teacher-sort-select" onchange="renderTeacherTable()" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold bg-white">
+              <option value="id">학번순</option>
+              <option value="rateDesc">달성률 높은순</option>
+              <option value="rateAsc">달성률 낮은순</option>
+              <option value="recent">최근 제출순</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="refreshTeacherList()" class="px-3.5 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">새로고침</button>
+            <button type="button" onclick="exportTeacherCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">학급 현황 CSV</button>
+          </div>
+        </div>
+
+        <div id="teacher-summary-stats" class="grid grid-cols-3 gap-2 text-center"></div>
+
+        <div class="overflow-x-auto border-2 border-slate-300 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-900 text-white text-xs uppercase">
+              <tr>
+                <th class="px-3 py-2.5">학번</th>
+                <th class="px-3 py-2.5">이름</th>
+                <th class="px-3 py-2.5">전체 달성률</th>
+                <th class="px-3 py-2.5">이번주</th>
+                <th class="px-3 py-2.5">연속일</th>
+                <th class="px-3 py-2.5">최근 제출</th>
+                <th class="px-3 py-2.5 text-center">점검·피드백</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-students-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+
+        <!-- 선택 학생 상세 점검 및 피드백 작성 -->
+        <div id="teacher-detail-panel" class="hidden bg-slate-50 border-2 border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-300 pb-2">
+            <h4 id="teacher-detail-title" class="text-base font-extrabold text-slate-900">-</h4>
+            <button type="button" onclick="document.getElementById('teacher-detail-panel').classList.add('hidden')" class="text-xs font-bold text-slate-600 underline">상세 닫기</button>
+          </div>
+          <div id="teacher-detail-content" class="space-y-3 text-sm"></div>
+          <div class="pt-2 border-t border-slate-300 space-y-2">
+            <label for="teacher-fb-input" class="block text-sm font-extrabold text-slate-900">담당 교사 피드백 남기기 (학생 화면에 표시됨)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="teacher-fb-input" maxlength="300" placeholder="예: 미적분2 계획 실천이 매우 우수합니다. 오답 정리 시간을 10분 더 확보해 보세요." class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-sm" />
+              <button type="button" onclick="saveTeacherFeedback()" class="px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-bold shrink-0">피드백 저장</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ==================== 상수 및 기본 프리셋 ====================
+    const STORAGE_PREFIX = 'vsp_v1_data::';
+    const PROFILES_INDEX_KEY = 'vsp_v1_profiles';
+    const ACTIVE_PROFILE_KEY = 'vsp_v1_active_key';
+    const CONN_SETTINGS_KEY = 'vsp_v1_conn';
+
+    const DEFAULT_SUBJECTS = [
+      '확률과통계 예습',
+      '미적분2 예습',
+      '국어 예습',
+      '영어 예습',
+      '탐구',
+      '기타'
+    ];
+
+    const SUBJECT_PRESETS = [
+      { subject: '확률과통계 예습', title: '개념 정리 및 기본 예제 15문항', minutes: 60 },
+      { subject: '미적분2 예습', title: '핵심 개념 복습 및 유형 문제 15문항', minutes: 70 },
+      { subject: '국어 예습', title: '문학·비문학 기출 2지문 정독 및 오답 분석', minutes: 50 },
+      { subject: '영어 예습', title: '필수 어휘 40개 암기 및 구문 독해 3지문', minutes: 50 }
+    ];
+
+    const INCOMPLETE_REASONS = [
+      '시간 부족',
+      '난이도 높음',
+      '컨디션 난조',
+      '계획 과다',
+      '집중력 저하'
+    ];
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+    // ==================== 전역 상태 ====================
+    let appData = null;
+    let activeStorageKey = '';
+    let selectedDate = '';
+    let currentView = 'daily';
+    let goalsBannerCollapsed = false;
+
+    const connState = {
+      mode: 'local', // 'vercel-proxy' | 'direct-gas' | 'local'
+      gasUrl: ''
+    };
+
+    const teacherState = {
+      pinHash: '',
+      students: [],
+      selectedStudent: null
+    };
+
+    // ==================== 날짜 유틸리티 (로컬 타임존 안전) ====================
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function formatDateStr(dateObj) {
+      return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+    }
+
+    function parseDateStr(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return new Date();
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateStr, offset) {
+      const d = parseDateStr(dateStr);
+      d.setDate(d.getDate() + offset);
+      return formatDateStr(d);
+    }
+
+    function getTodayStr() {
+      return formatDateStr(new Date());
+    }
+
+    function getDayOfWeek(dateStr) {
+      return parseDateStr(dateStr).getDay();
+    }
+
+    function getDatesInRange(startStr, endStr) {
+      const result = [];
+      if (!startStr || !endStr || startStr > endStr) return result;
+      let cur = startStr;
+      let guard = 0;
+      while (cur <= endStr && guard < 180) {
+        result.push(cur);
+        cur = addDays(cur, 1);
+        guard += 1;
+      }
+      return result;
+    }
+
+    function getWeekDates(baseDateStr) {
+      const dow = getDayOfWeek(baseDateStr);
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const mon = addDays(baseDateStr, diffToMon);
+      const list = [];
+      for (let i = 0; i < 7; i += 1) {
+        list.push(addDays(mon, i));
+      }
+      return list;
+    }
+
+    function formatKoreanDate(dateStr) {
+      const d = parseDateStr(dateStr);
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY_NAMES[d.getDay()]})`;
+    }
+
+    // ==================== 보안·문자열 유틸리티 ====================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeKeyPart(str) {
+      return String(str || '').trim().replace(/\s+/g, '_').replace(/[^0-9a-zA-Z가-힣_-]/g, '');
+    }
+
+    function makeProfileKey(studentId, studentName) {
+      const idPart = sanitizeKeyPart(studentId) || 'guest';
+      const namePart = sanitizeKeyPart(studentName) || 'student';
+      return `${STORAGE_PREFIX}${idPart}::${namePart}`;
+    }
+
+    function genId() {
+      return 'it_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(String(text));
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-800 text-white border-emerald-600',
+        warn: 'bg-amber-700 text-white border-amber-500',
+        error: 'bg-rose-800 text-white border-rose-600'
+      };
+      el.className = `px-4 py-3 rounded-lg border-2 shadow-lg text-sm font-bold transition ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // ==================== 기본 데이터 생성 및 저장/로드 ====================
+    function createEmptyData(studentId = '', studentName = '', className = '', startDate = '', endDate = '') {
+      const today = getTodayStr();
+      const sDate = startDate || today;
+      const eDate = endDate || addDays(sDate, 29);
+      return {
+        version: 1,
+        profile: {
+          studentId: String(studentId || '').trim(),
+          studentName: String(studentName || '').trim(),
+          className: String(className || '').trim(),
+          startDate: sDate,
+          endDate: eDate
+        },
+        goals: [
+          '방학 동안 주요 교과 예습 계획 80% 이상 달성하기',
+          '미적분2·확률과통계 핵심 개념 노트 정리하기',
+          '매일 정해진 시간에 학습 시작하고 한 줄 회고 남기기'
+        ],
+        rules: '1. 오전 9시 책상 착석 후 스마트폰은 거실에 두기\n2. 미완료 항목은 사유를 적고 내일로 정리해 이월하기',
+        subjects: [...DEFAULT_SUBJECTS],
+        days: {},
+        teacherFeedback: { text: '', updatedAt: '' },
+        lastSubmittedAt: '',
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function getSavedProfilesIndex() {
+      try {
+        const raw = localStorage.getItem(PROFILES_INDEX_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function updateProfilesIndex(key, profile) {
+      const list = getSavedProfilesIndex().filter((p) => p.key !== key);
+      list.unshift({
+        key,
+        studentId: profile.studentId,
+        studentName: profile.studentName,
+        className: profile.className || '',
+        updatedAt: new Date().toISOString()
+      });
+      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(list.slice(0, 30)));
+    }
+
+    function saveData() {
+      if (!appData || !activeStorageKey) return;
+      appData.updatedAt = new Date().toISOString();
+      localStorage.setItem(activeStorageKey, JSON.stringify(appData));
+      localStorage.setItem(ACTIVE_PROFILE_KEY, activeStorageKey);
+      if (appData.profile.studentId || appData.profile.studentName) {
+        updateProfilesIndex(activeStorageKey, appData.profile);
+      }
+    }
+
+    function loadProfileByKey(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.profile) return null;
+        if (!Array.isArray(parsed.subjects) || parsed.subjects.length === 0) {
+          parsed.subjects = [...DEFAULT_SUBJECTS];
+        }
+        if (!Array.isArray(parsed.goals)) parsed.goals = ['', '', ''];
+        if (!parsed.days || typeof parsed.days !== 'object') parsed.days = {};
+        if (!parsed.teacherFeedback) parsed.teacherFeedback = { text: '', updatedAt: '' };
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function ensureDayObj(dateStr) {
+      if (!appData.days[dateStr]) {
+        appData.days[dateStr] = { reflection: '', items: [] };
+      }
+      if (!Array.isArray(appData.days[dateStr].items)) {
+        appData.days[dateStr].items = [];
+      }
+      return appData.days[dateStr];
+    }
+
+    // ==================== 통계 계산 ====================
+    function calcItemsStats(items) {
+      let done = 0;
+      let partial = 0;
+      let pending = 0;
+      let plannedMin = 0;
+      let earnedMin = 0;
+      for (const it of items) {
+        const mins = Number(it.minutes) || 0;
+        plannedMin += mins;
+        if (it.status === 'done') {
+          done += 1;
+          earnedMin += mins;
+        } else if (it.status === 'partial') {
+          partial += 1;
+          earnedMin += mins * 0.5;
+        } else {
+          pending += 1;
+        }
+      }
+      const total = items.length;
+      const score = done + partial * 0.5;
+      const rate = total > 0 ? Math.round((score / total) * 100) : 0;
+      return { total, done, partial, pending, rate, plannedMin, earnedMin };
+    }
+
+    function computeAllMetrics() {
+      const dates = getDatesInRange(appData.profile.startDate, appData.profile.endDate);
+      const allItems = [];
+      const subjectMap = {};
+      const reasonMap = {};
+      const reflections = [];
+
+      for (const sub of appData.subjects) {
+        subjectMap[sub] = [];
+      }
+
+      for (const dateStr of dates) {
+        const dayObj = appData.days[dateStr];
+        if (!dayObj) continue;
+        if (dayObj.reflection && dayObj.reflection.trim()) {
+          reflections.push({ date: dateStr, text: dayObj.reflection.trim() });
+        }
+        for (const it of dayObj.items || []) {
+          allItems.push(it);
+          if (!subjectMap[it.subject]) subjectMap[it.subject] = [];
+          subjectMap[it.subject].push(it);
+          if (it.status !== 'done' && it.reason && it.reason.trim()) {
+            const r = it.reason.trim();
+            reasonMap[r] = (reasonMap[r] || 0) + 1;
+          }
+        }
+      }
+
+      const overall = calcItemsStats(allItems);
+
+      // 이번 주 달성률 (선택 날짜가 속한 주간 월~일)
+      const weekDates = getWeekDates(selectedDate || getTodayStr());
+      const weekItems = [];
+      for (const wd of weekDates) {
+        if (appData.days[wd] && Array.isArray(appData.days[wd].items)) {
+          weekItems.push(...appData.days[wd].items);
+        }
+      }
+      const weekly = calcItemsStats(weekItems);
+
+      // 연속 실천일 (Streak): 계획이 있고 1건 이상 완료/부분완료한 연속 일수
+      const today = getTodayStr();
+      let bestStreak = 0;
+      let running = 0;
+      const activeDaySet = new Set();
+
+      for (const dateStr of dates) {
+        const items = (appData.days[dateStr] && appData.days[dateStr].items) || [];
+        const hasPractice = items.some((it) => it.status === 'done' || it.status === 'partial');
+        if (hasPractice) {
+          activeDaySet.add(dateStr);
+          running += 1;
+          if (running > bestStreak) bestStreak = running;
+        } else {
+          running = 0;
+        }
+      }
+
+      // 현재 연속 실천일 계산 (오늘 기준, 오늘 아직 실천 전이면 어제부터 역산)
+      let currentStreak = 0;
+      let cursor = today <= appData.profile.endDate ? today : appData.profile.endDate;
+      if (cursor >= appData.profile.startDate) {
+        if (!activeDaySet.has(cursor)) {
+          const prev = addDays(cursor, -1);
+          if (prev >= appData.profile.startDate && activeDaySet.has(prev)) {
+            cursor = prev;
+          }
+        }
+        while (cursor >= appData.profile.startDate && activeDaySet.has(cursor)) {
+          currentStreak += 1;
+          cursor = addDays(cursor, -1);
+        }
+      }
+
+      const subjectStats = Object.keys(subjectMap).map((sub) => ({
+        subject: sub,
+        ...calcItemsStats(subjectMap[sub])
+      }));
+
+      const reasons = Object.entries(reasonMap)
+        .map(([reason, count]) => ({ reason, count }))
+        .sort((a, b) => b.count - a.count);
+
+      reflections.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+      return {
+        dates,
+        weekDates,
+        overall,
+        weekly,
+        currentStreak,
+        bestStreak,
+        subjectStats,
+        reasons,
+        reflections
+      };
+    }
+
+    // ==================== 전체 UI 렌더링 ====================
+    function renderAll() {
+      const metrics = computeAllMetrics();
+      renderHeaderAndBanner();
+      renderKpis(metrics);
+      renderSubjectSelects();
+      renderPresetButtons();
+      renderDayStrip(metrics.dates);
+      renderDailyView();
+      renderWeeklyView(metrics.weekDates);
+      renderDashboardView(metrics);
+      renderBackupStatus();
+    }
+
+    function renderHeaderAndBanner() {
+      const p = appData.profile;
+      const summaryEl = document.getElementById('header-profile-summary');
+      if (p.studentId || p.studentName) {
+        const cls = p.className ? `${p.className} · ` : '';
+        summaryEl.textContent = `${cls}${p.studentId} ${p.studentName} | 방학 기간: ${p.startDate} ~ ${p.endDate}`;
+      } else {
+        summaryEl.textContent = `방학 기간: ${p.startDate} ~ ${p.endDate} (우측 '기본정보·기간'에서 학번·이름을 입력해 주세요)`;
+      }
+
+      const goalsList = document.getElementById('banner-goals-list');
+      const filledGoals = (appData.goals || []).filter((g) => g && g.trim());
+      if (filledGoals.length === 0) {
+        goalsList.innerHTML = '<li class="text-slate-500 list-none">등록된 핵심 목표가 없습니다. [목표·규칙 수정]을 눌러 입력해 주세요.</li>';
+      } else {
+        goalsList.innerHTML = filledGoals.map((g) => `<li>${escapeHtml(g)}</li>`).join('');
+      }
+
+      const rulesEl = document.getElementById('banner-rules-text');
+      rulesEl.textContent = appData.rules && appData.rules.trim()
+        ? appData.rules.trim()
+        : '등록된 공부 규칙이 없습니다.';
+
+      const fbBanner = document.getElementById('teacher-feedback-banner');
+      if (appData.teacherFeedback && appData.teacherFeedback.text) {
+        fbBanner.classList.remove('hidden');
+        document.getElementById('teacher-feedback-text').textContent = appData.teacherFeedback.text;
+        document.getElementById('teacher-feedback-time').textContent = appData.teacherFeedback.updatedAt
+          ? `(${appData.teacherFeedback.updatedAt})`
+          : '';
+      } else {
+        fbBanner.classList.add('hidden');
+      }
+    }
+
+    function renderKpis(m) {
+      document.getElementById('kpi-total-rate').textContent = `${m.overall.rate}%`;
+      document.getElementById('kpi-total-count').textContent = `${m.overall.done}완료·${m.overall.partial}부분 / ${m.overall.total}건`;
+      document.getElementById('kpi-total-bar').style.width = `${m.overall.rate}%`;
+
+      document.getElementById('kpi-week-rate').textContent = `${m.weekly.rate}%`;
+      const wStart = m.weekDates[0].slice(5);
+      const wEnd = m.weekDates[6].slice(5);
+      document.getElementById('kpi-week-range').textContent = `${wStart}~${wEnd}`;
+      document.getElementById('kpi-week-bar').style.width = `${m.weekly.rate}%`;
+
+      document.getElementById('kpi-streak').textContent = `${m.currentStreak}일`;
+      document.getElementById('kpi-best-streak').textContent = `최장 ${m.bestStreak}일`;
+
+      document.getElementById('kpi-done-count').textContent = m.overall.done;
+      document.getElementById('kpi-partial-count').textContent = m.overall.partial;
+      document.getElementById('kpi-pending-count').textContent = m.overall.pending;
+    }
+
+    function renderSubjectSelects() {
+      const optionsHtml = appData.subjects
+        .map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+        .join('');
+      const itemSel = document.getElementById('item-subject');
+      const routineSel = document.getElementById('routine-subject');
+      const prevItem = itemSel.value;
+      const prevRoutine = routineSel.value;
+      itemSel.innerHTML = optionsHtml;
+      routineSel.innerHTML = optionsHtml;
+      if (appData.subjects.includes(prevItem)) itemSel.value = prevItem;
+      if (appData.subjects.includes(prevRoutine)) routineSel.value = prevRoutine;
+    }
+
+    function renderPresetButtons() {
+      const wrap = document.getElementById('preset-buttons');
+      wrap.innerHTML = SUBJECT_PRESETS.map((p, idx) => `
+        <button type="button" onclick="applyDailyPreset(${idx})" class="px-2.5 py-2 text-left rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-200 transition">
+          <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.subject)}</div>
+          <div class="text-[11px] text-slate-600 truncate">${p.minutes}분 · 빠른 입력</div>
+        </button>
+      `).join('');
+    }
+
+    function renderDayStrip(dates) {
+      const strip = document.getElementById('vacation-day-strip');
+      const today = getTodayStr();
+      strip.innerHTML = dates.map((dStr) => {
+        const items = (appData.days[dStr] && appData.days[dStr].items) || [];
+        const st = calcItemsStats(items);
+        const isSelected = dStr === selectedDate;
+        const isToday = dStr === today;
+        const dow = getDayOfWeek(dStr);
+
+        let dotClass = 'bg-slate-300';
+        if (st.total > 0) {
+          dotClass = st.rate >= 80 ? 'bg-emerald-500' : st.rate >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+        }
+        const dayNum = Number(dStr.slice(8, 10));
+        const monthNum = Number(dStr.slice(5, 7));
+
+        return `
+          <button type="button" onclick="selectDate('${dStr}')" class="shrink-0 w-14 py-2 px-1 rounded-lg border-2 text-center transition ${
+            isSelected
+              ? 'bg-slate-900 text-white border-slate-900'
+              : isToday
+                ? 'bg-blue-50 text-slate-900 border-blue-600'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'
+          }">
+            <div class="text-[10px] font-bold ${isSelected ? 'text-slate-300' : dow === 0 ? 'text-rose-600' : dow === 6 ? 'text-blue-700' : 'text-slate-500'}">${monthNum}/${dayNum} ${DAY_NAMES[dow]}</div>
+            <div class="mt-1 flex items-center justify-center gap-1">
+              <span class="w-2 h-2 rounded-full ${dotClass}"></span>
+              <span class="text-xs font-extrabold">${st.total > 0 ? st.rate + '%' : '-'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDailyView() {
+      const dayObj = ensureDayObj(selectedDate);
+      const st = calcItemsStats(dayObj.items);
+      const dates = getDatesInRange(appData.profile.startDate, appData.profile.endDate);
+      const dayIdx = dates.indexOf(selectedDate);
+
+      document.getElementById('selected-date-label').textContent = formatKoreanDate(selectedDate);
+      document.getElementById('selected-date-sub').textContent = dayIdx >= 0
+        ? `방학 ${dayIdx + 1}일차 / 총 ${dates.length}일`
+        : '방학 기간 외 날짜';
+      document.getElementById('date-jump-input').value = selectedDate;
+
+      document.getElementById('daily-summary-line').textContent = st.total > 0
+        ? `총 ${st.total}개 항목 · 목표 ${st.plannedMin}분 · 달성률 ${st.rate}% (완료 ${st.done}, 부분 ${st.partial}, 미완료 ${st.pending})`
+        : '등록된 학습 계획이 없습니다. 좌측에서 하루 계획을 추가하거나 루틴을 일괄 등록해 보세요.';
+
+      document.getElementById('daily-reflection-input').value = dayObj.reflection || '';
+
+      const listEl = document.getElementById('daily-items-list');
+      if (dayObj.items.length === 0) {
+        listEl.innerHTML = `
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center text-slate-500">
+            <p class="font-bold text-base text-slate-700">이 날짜에 등록된 학습 계획이 없습니다.</p>
+            <p class="text-sm mt-1">좌측 입력 폼에서 과목과 분량을 추가하거나 상단의 <strong>[+ 공부 루틴 일괄 등록]</strong>을 사용해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = dayObj.items.map((item) => {
+        const cardBorder = item.status === 'done'
+          ? 'border-emerald-600 bg-emerald-50/40'
+          : item.status === 'partial'
+            ? 'border-amber-500 bg-amber-50/40'
+            : 'border-slate-300 bg-white';
+
+        const statusBadge = item.status === 'done'
+          ? '<span class="px-2 py-0.5 rounded text-xs font-extrabold bg-emerald-700 text-white">완료</span>'
+          : item.status === 'partial'
+            ? '<span class="px-2 py-0.5 rounded text-xs font-extrabold bg-amber-600 text-white">부분 완료</span>'
+            : '<span class="px-2 py-0.5 rounded text-xs font-extrabold bg-rose-700 text-white">미완료</span>';
+
+        const carriedTag = item.carriedFrom
+          ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800">${escapeHtml(item.carriedFrom.slice(5))}에서 이월</span>`
+          : '';
+
+        const showReason = item.status !== 'done';
+        const isCustomReason = item.reason && !INCOMPLETE_REASONS.includes(item.reason);
+
+        const reasonHtml = showReason ? `
+          <div class="mt-3 pt-2.5 border-t border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-700 mr-1">사유 선택:</span>
+              ${INCOMPLETE_REASONS.map((r) => `
+                <button type="button" onclick="setItemReason('${item.id}', '${r}')" class="px-2.5 py-1 rounded-md text-xs font-bold border transition ${
+                  item.reason === r
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                }">${r}</button>
+              `).join('')}
+              <input type="text" value="${isCustomReason ? escapeHtml(item.reason) : ''}" onchange="setItemReason('${item.id}', this.value)" placeholder="기타 사유 직접 입력" class="px-2.5 py-1 rounded-md border border-slate-300 text-xs font-semibold w-36 bg-white" />
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="border-2 rounded-xl p-3.5 sm:p-4 transition ${cardBorder}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${statusBadge}
+                  <span class="px-2.5 py-0.5 rounded text-xs font-extrabold bg-slate-800 text-white">${escapeHtml(item.subject)}</span>
+                  <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">${Number(item.minutes) || 0}분</span>
+                  ${carriedTag}
+                </div>
+                <div class="text-base font-bold text-slate-900 break-words ${item.status === 'done' ? 'line-through text-slate-600' : ''}">
+                  ${escapeHtml(item.title)}
+                </div>
+              </div>
+
+              <!-- 원클릭 상태 변경 버튼 그룹 -->
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setItemStatus('${item.id}', 'done')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition ${
+                  item.status === 'done'
+                    ? 'bg-emerald-700 text-white border-emerald-800'
+                    : 'bg-white text-emerald-800 border-emerald-600 hover:bg-emerald-50'
+                }">완료</button>
+                <button type="button" onclick="setItemStatus('${item.id}', 'partial')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition ${
+                  item.status === 'partial'
+                    ? 'bg-amber-600 text-white border-amber-700'
+                    : 'bg-white text-amber-800 border-amber-500 hover:bg-amber-50'
+                }">부분 완료</button>
+                <button type="button" onclick="setItemStatus('${item.id}', 'pending')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition ${
+                  item.status === 'pending'
+                    ? 'bg-rose-700 text-white border-rose-800'
+                    : 'bg-white text-rose-800 border-rose-500 hover:bg-rose-50'
+                }">미완료</button>
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-end gap-2">
+              ${item.status !== 'done' ? `
+                <button type="button" onclick="carryOverSingleItem('${item.id}')" class="px-2.5 py-1.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-500 text-amber-950 text-xs font-bold">
+                  내일로 미루기 &rarr;
+                </button>
+              ` : ''}
+              <button type="button" onclick="editItemPrompt('${item.id}')" class="px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">
+                수정
+              </button>
+              <button type="button" onclick="deleteItem('${item.id}')" class="px-2.5 py-1.5 rounded-md bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold">
+                삭제
+              </button>
+            </div>
+            ${reasonHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeeklyView(weekDates) {
+      document.getElementById('weekly-range-title').textContent = `${weekDates[0]} ~ ${weekDates[6]} 주간 계획표`;
+      let wItemsAll = [];
+      const grid = document.getElementById('weekly-grid');
+
+      grid.innerHTML = weekDates.map((dStr) => {
+        const dayObj = appData.days[dStr] || { reflection: '', items: [] };
+        const st = calcItemsStats(dayObj.items);
+        wItemsAll = wItemsAll.concat(dayObj.items);
+        const isSelected = dStr === selectedDate;
+        const inRange = dStr >= appData.profile.startDate && dStr <= appData.profile.endDate;
+
+        const itemsHtml = dayObj.items.length === 0
+          ? '<p class="text-xs text-slate-400 py-4 text-center">계획 없음</p>'
+          : dayObj.items.map((it) => {
+              const dot = it.status === 'done'
+                ? 'bg-emerald-600'
+                : it.status === 'partial'
+                  ? 'bg-amber-500'
+                  : 'bg-rose-600';
+              return `
+                <div class="p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs space-y-0.5">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-extrabold text-slate-900 truncate">${escapeHtml(it.subject)}</span>
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dot}" title="${it.status}"></span>
+                  </div>
+                  <div class="text-slate-700 line-clamp-2 ${it.status === 'done' ? 'line-through text-slate-400' : ''}">${escapeHtml(it.title)}</div>
+                  <div class="text-[11px] font-semibold text-slate-500">${Number(it.minutes) || 0}분</div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="bg-white border-2 rounded-xl p-3 flex flex-col justify-between ${isSelected ? 'border-slate-900 ring-2 ring-slate-900/20' : 'border-slate-300'} ${!inRange ? 'opacity-60' : ''}">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+                <button type="button" onclick="openDayFromWeekly('${dStr}')" class="text-left hover:underline">
+                  <div class="text-sm font-extrabold text-slate-900">${formatKoreanDate(dStr)}</div>
+                  <div class="text-[11px] text-slate-500">${dStr}</div>
+                </button>
+                <span class="px-2 py-0.5 rounded text-xs font-extrabold ${
+                  st.total === 0 ? 'bg-slate-100 text-slate-500' : st.rate >= 80 ? 'bg-emerald-100 text-emerald-900' : st.rate >= 40 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900'
+                }">${st.total > 0 ? st.rate + '%' : '-'}</span>
+              </div>
+              <div class="space-y-1.5">${itemsHtml}</div>
+            </div>
+            <button type="button" onclick="openDayFromWeekly('${dStr}')" class="mt-3 w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-300">
+              상세·점검 열기
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const ws = calcItemsStats(wItemsAll);
+      document.getElementById('weekly-summary-badge').textContent = `주간 달성률 ${ws.rate}% (완료 ${ws.done} · 부분 ${ws.partial} · 미완료 ${ws.pending} / 총 ${ws.total}건)`;
+    }
+
+    function renderDashboardView(m) {
+      const totalHours = (m.overall.plannedMin / 60).toFixed(1);
+      const earnedHours = (m.overall.earnedMin / 60).toFixed(1);
+      document.getElementById('dash-total-hours').textContent = `실천 ${earnedHours}시간 / 계획 ${totalHours}시간`;
+
+      const subWrap = document.getElementById('subject-progress-list');
+      const activeSubs = m.subjectStats.filter((s) => s.total > 0);
+      if (activeSubs.length === 0) {
+        subWrap.innerHTML = '<p class="text-sm text-slate-500 py-6 text-center">학습 계획을 등록하면 과목별 완료 현황 막대그래프가 표시됩니다.</p>';
+      } else {
+        subWrap.innerHTML = activeSubs.map((s) => {
+          const donePct = Math.round((s.done / s.total) * 100);
+          const partialPct = Math.round((s.partial / s.total) * 100);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span class="font-extrabold text-slate-900">${escapeHtml(s.subject)}</span>
+                <span class="font-bold text-slate-700">${s.rate}% <span class="text-xs font-normal text-slate-500">(완료 ${s.done} · 부분 ${s.partial} · 미완료 ${s.pending} / ${(s.plannedMin / 60).toFixed(1)}h)</span></span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 rounded-md overflow-hidden flex border border-slate-300">
+                <div class="bg-emerald-600 h-full" style="width: ${donePct}%" title="완료 ${s.done}건"></div>
+                <div class="bg-amber-500 h-full" style="width: ${partialPct}%" title="부분 완료 ${s.partial}건"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const reasonWrap = document.getElementById('reason-breakdown-list');
+      if (m.reasons.length === 0) {
+        reasonWrap.innerHTML = '<p class="text-sm text-slate-500">기록된 미완료·부분완료 사유가 없습니다.</p>';
+      } else {
+        const maxCnt = m.reasons[0].count;
+        reasonWrap.innerHTML = m.reasons.map((r) => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-slate-800">
+              <span>${escapeHtml(r.reason)}</span>
+              <span>${r.count}회</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-600" style="width: ${Math.round((r.count / maxCnt) * 100)}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const refWrap = document.getElementById('recent-reflections-list');
+      if (m.reflections.length === 0) {
+        refWrap.innerHTML = '<p class="text-sm text-slate-500">작성된 오늘의 한 줄 회고가 없습니다.</p>';
+      } else {
+        refWrap.innerHTML = m.reflections.slice(0, 15).map((r) => `
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-extrabold text-slate-700">${formatKoreanDate(r.date)}</div>
+            <p class="text-sm text-slate-900 mt-0.5">${escapeHtml(r.text)}</p>
+          </div>
+        `).join('');
+      }
+
+      const calGrid = document.getElementById('dashboard-calendar-grid');
+      calGrid.innerHTML = m.dates.map((dStr) => {
+        const items = (appData.days[dStr] && appData.days[dStr].items) || [];
+        const st = calcItemsStats(items);
+        let boxCls = 'bg-slate-100 border-slate-300 text-slate-600';
+        if (st.total > 0) {
+          boxCls = st.rate >= 80
+            ? 'bg-emerald-600 border-emerald-800 text-white'
+            : st.rate >= 40
+              ? 'bg-amber-500 border-amber-700 text-white'
+              : 'bg-rose-600 border-rose-800 text-white';
+        }
+        return `
+          <button type="button" onclick="openDayFromWeekly('${dStr}')" class="p-2 rounded-lg border text-center hover:opacity-90 transition ${boxCls}">
+            <div class="text-[11px] font-bold">${dStr.slice(5)}</div>
+            <div class="text-xs font-extrabold mt-0.5">${st.total > 0 ? st.rate + '%' : '-'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBackupStatus() {
+      const el = document.getElementById('backup-last-submit');
+      el.textContent = appData.lastSubmittedAt
+        ? `최근 제출 시각: ${appData.lastSubmittedAt}`
+        : '아직 Google Sheets 제출 기록이 없습니다.';
+    }
+
+    // ==================== 사용자 인터랙션 핸들러 ====================
+    function switchView(view) {
+      currentView = view;
+      ['daily', 'weekly', 'dashboard'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === view) {
+          btn.className = 'px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-base font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'px-4 sm:px-5 py-2.5 rounded-lg text-sm sm:text-base font-bold text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+    }
+
+    function toggleGoalsBanner() {
+      goalsBannerCollapsed = !goalsBannerCollapsed;
+      document.getElementById('goals-banner-body').classList.toggle('hidden', goalsBannerCollapsed);
+      document.getElementById('btn-toggle-goals').textContent = goalsBannerCollapsed ? '펼치기' : '접기';
+    }
+
+    function selectDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      selectedDate = dateStr;
+      renderAll();
+    }
+
+    function moveSelectedDate(offset) {
+      selectDate(addDays(selectedDate, offset));
+    }
+
+    function jumpToToday() {
+      const today = getTodayStr();
+      if (today >= appData.profile.startDate && today <= appData.profile.endDate) {
+        selectDate(today);
+      } else {
+        selectDate(appData.profile.startDate);
+        showToast('오늘이 방학 기간 밖이어서 방학 시작일로 이동했습니다.', 'info');
+      }
+    }
+
+    function openDayFromWeekly(dateStr) {
+      selectedDate = dateStr;
+      switchView('daily');
+      renderAll();
+    }
+
+    function setQuickMinutes(min) {
+      document.getElementById('item-minutes').value = min;
+    }
+
+    function applyDailyPreset(idx) {
+      const p = SUBJECT_PRESETS[idx];
+      if (!p) return;
+      if (!appData.subjects.includes(p.subject)) {
+        appData.subjects.unshift(p.subject);
+        saveData();
+        renderSubjectSelects();
+      }
+      document.getElementById('item-subject').value = p.subject;
+      document.getElementById('item-title').value = p.title;
+      document.getElementById('item-minutes').value = p.minutes;
+      document.getElementById('item-title').focus();
+    }
+
+    function handleAddItem(e) {
+      e.preventDefault();
+      const subject = document.getElementById('item-subject').value.trim();
+      const title = document.getElementById('item-title').value.trim();
+      const minutes = Math.max(5, Math.min(600, Number(document.getElementById('item-minutes').value) || 60));
+      if (!subject || !title) return;
+
+      const dayObj = ensureDayObj(selectedDate);
+      dayObj.items.push({
+        id: genId(),
+        subject,
+        title,
+        minutes,
+        status: 'pending',
+        reason: '',
+        carriedFrom: ''
+      });
+      saveData();
+      document.getElementById('item-title').value = '';
+      renderAll();
+      showToast('학습 계획이 추가되었습니다.', 'success');
+    }
+
+    function setItemStatus(itemId, status) {
+      const dayObj = ensureDayObj(selectedDate);
+      const item = dayObj.items.find((x) => x.id === itemId);
+      if (!item) return;
+      item.status = status;
+      if (status === 'done') item.reason = '';
+      saveData();
+      renderAll();
+    }
+
+    function setItemReason(itemId, reason) {
+      const dayObj = ensureDayObj(selectedDate);
+      const item = dayObj.items.find((x) => x.id === itemId);
+      if (!item) return;
+      item.reason = String(reason || '').trim().slice(0, 80);
+      saveData();
+      renderAll();
+    }
+
+    function editItemPrompt(itemId) {
+      const dayObj = ensureDayObj(selectedDate);
+      const item = dayObj.items.find((x) => x.id === itemId);
+      if (!item) return;
+      const newTitle = prompt('학습 내용을 수정하세요:', item.title);
+      if (newTitle === null || !newTitle.trim()) return;
+      const newMin = prompt('목표 시간(분)을 입력하세요:', String(item.minutes));
+      if (newMin !== null && Number(newMin) >= 5) {
+        item.minutes = Math.min(600, Math.round(Number(newMin)));
+      }
+      item.title = newTitle.trim().slice(0, 140);
+      saveData();
+      renderAll();
+      showToast('학습 항목을 수정했습니다.', 'info');
+    }
+
+    function deleteItem(itemId) {
+      const dayObj = ensureDayObj(selectedDate);
+      dayObj.items = dayObj.items.filter((x) => x.id !== itemId);
+      saveData();
+      renderAll();
+      showToast('학습 항목을 삭제했습니다.', 'info');
+    }
+
+    function handleReflectionChange(val) {
+      const dayObj = ensureDayObj(selectedDate);
+      dayObj.reflection = val;
+      saveData();
+      document.getElementById('reflection-saved-badge').textContent = '방금 자동 저장됨';
+    }
+
+    // ==================== 내일로 미루기 ====================
+    function carryOverSingleItem(itemId) {
+      const dayObj = ensureDayObj(selectedDate);
+      const item = dayObj.items.find((x) => x.id === itemId);
+      if (!item) return;
+
+      const tomorrow = addDays(selectedDate, 1);
+      if (tomorrow > appData.profile.endDate) {
+        if (!confirm(`다음 날(${tomorrow})이 방학 종료일을 넘습니다. 방학 종료일을 하루 연장하고 이월할까요?`)) {
+          return;
+        }
+        appData.profile.endDate = tomorrow;
+      }
+
+      const nextDay = ensureDayObj(tomorrow);
+      const dup = nextDay.items.some((x) => x.subject === item.subject && x.title === item.title);
+      if (dup) {
+        showToast('내일 계획표에 이미 동일한 항목이 있습니다.', 'warn');
+        return;
+      }
+
+      nextDay.items.push({
+        id: genId(),
+        subject: item.subject,
+        title: item.title,
+        minutes: item.minutes,
+        status: 'pending',
+        reason: '',
+        carriedFrom: selectedDate
+      });
+      saveData();
+      renderAll();
+      showToast(`'${item.subject}' 항목을 내일(${tomorrow.slice(5)})로 복사했습니다.`, 'success');
+    }
+
+    function carryOverAllIncomplete() {
+      const dayObj = ensureDayObj(selectedDate);
+      const targets = dayObj.items.filter((x) => x.status !== 'done');
+      if (targets.length === 0) {
+        showToast('내일로 미룰 미완료/부분완료 항목이 없습니다.', 'info');
+        return;
+      }
+
+      const tomorrow = addDays(selectedDate, 1);
+      if (tomorrow > appData.profile.endDate) {
+        if (!confirm(`다음 날(${tomorrow})이 방학 종료일을 넘습니다. 종료일을 연장하고 ${targets.length}건을 이월할까요?`)) {
+          return;
+        }
+        appData.profile.endDate = tomorrow;
+      }
+
+      const nextDay = ensureDayObj(tomorrow);
+      let copied = 0;
+      for (const item of targets) {
+        const dup = nextDay.items.some((x) => x.subject === item.subject && x.title === item.title);
+        if (!dup) {
+          nextDay.items.push({
+            id: genId(),
+            subject: item.subject,
+            title: item.title,
+            minutes: item.minutes,
+            status: 'pending',
+            reason: '',
+            carriedFrom: selectedDate
+          });
+          copied += 1;
+        }
+      }
+
+      saveData();
+      renderAll();
+      if (copied > 0) {
+        showToast(`미완료 항목 ${copied}건을 내일(${tomorrow.slice(5)})로 복사했습니다.`, 'success');
+      } else {
+        showToast('모든 미완료 항목이 이미 내일 계획표에 등록되어 있습니다.', 'warn');
+      }
+    }
+
+    // ==================== 모달 제어 및 각 기능 ====================
+    function openModal(id) {
+      if (id === 'modal-profile') {
+        document.getElementById('prof-student-id').value = appData.profile.studentId;
+        document.getElementById('prof-student-name').value = appData.profile.studentName;
+        document.getElementById('prof-class-name').value = appData.profile.className || '';
+        document.getElementById('prof-start-date').value = appData.profile.startDate;
+        document.getElementById('prof-end-date').value = appData.profile.endDate;
+        renderSavedProfilesList();
+      } else if (id === 'modal-goals') {
+        document.getElementById('goal-1').value = appData.goals[0] || '';
+        document.getElementById('goal-2').value = appData.goals[1] || '';
+        document.getElementById('goal-3').value = appData.goals[2] || '';
+        document.getElementById('study-rules-input').value = appData.rules || '';
+      } else if (id === 'modal-routine') {
+        document.getElementById('routine-start').value = appData.profile.startDate;
+        document.getElementById('routine-end').value = appData.profile.endDate;
+        renderRoutineWeekdays([1, 3, 5]);
+        updateRoutinePreview();
+      } else if (id === 'modal-subjects') {
+        renderSubjectsManageList();
+      } else if (id === 'modal-teacher') {
+        document.getElementById('gas-url-input').value = connState.gasUrl || '';
+        updateConnectionBadges();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderSavedProfilesList() {
+      const list = getSavedProfilesIndex();
+      const wrap = document.getElementById('saved-profiles-list');
+      if (list.length === 0) {
+        wrap.innerHTML = '<span class="text-xs text-slate-500">저장된 프로필이 없습니다.</span>';
+        return;
+      }
+      wrap.innerHTML = list.map((p) => `
+        <button type="button" onclick="switchProfile('${escapeHtml(p.key)}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold ${
+          p.key === activeStorageKey ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-slate-200'
+        }">
+          ${escapeHtml(p.studentId)} ${escapeHtml(p.studentName)}
+        </button>
+      `).join('');
+    }
+
+    function switchProfile(key) {
+      const loaded = loadProfileByKey(key);
+      if (!loaded) {
+        showToast('선택한 프로필 데이터를 불러올 수 없습니다.', 'error');
+        return;
+      }
+      activeStorageKey = key;
+      appData = loaded;
+      localStorage.setItem(ACTIVE_PROFILE_KEY, key);
+      const today = getTodayStr();
+      selectedDate = (today >= appData.profile.startDate && today <= appData.profile.endDate)
+        ? today
+        : appData.profile.startDate;
+      closeModal('modal-profile');
+      renderAll();
+      showToast(`${appData.profile.studentId} ${appData.profile.studentName} 프로필로 전환했습니다.`, 'success');
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('prof-student-id').value.trim();
+      const studentName = document.getElementById('prof-student-name').value.trim();
+      const className = document.getElementById('prof-class-name').value.trim();
+      const startDate = document.getElementById('prof-start-date').value;
+      const endDate = document.getElementById('prof-end-date').value;
+
+      if (!studentId || !studentName) {
+        showToast('학번과 이름을 모두 입력해 주세요.', 'warn');
+        return;
+      }
+      if (startDate > endDate) {
+        showToast('방학 종료일은 시작일보다 같거나 늦어야 합니다.', 'warn');
+        return;
+      }
+      if (getDatesInRange(startDate, endDate).length > 120) {
+        showToast('방학 기간은 최대 120일까지 설정할 수 있습니다.', 'warn');
+        return;
+      }
+
+      const newKey = makeProfileKey(studentId, studentName);
+      if (newKey !== activeStorageKey) {
+        const existing = loadProfileByKey(newKey);
+        if (existing) {
+          if (confirm(`'${studentId} ${studentName}'으로 이미 저장된 계획표가 있습니다.\n기존 데이터를 불러올까요? (취소 시 현재 계획표를 새 학번·이름으로 복사 저장)`)) {
+            activeStorageKey = newKey;
+            appData = existing;
+            appData.profile.className = className || existing.profile.className;
+            appData.profile.startDate = startDate;
+            appData.profile.endDate = endDate;
+          } else {
+            activeStorageKey = newKey;
+            appData.profile = { studentId, studentName, className, startDate, endDate };
+          }
+        } else {
+          // 게스트에서 첫 설정 시 현재 작성 내용 유지, 이미 다른 학생이었으면 새 계획표 여부 확인
+          const wasGuest = !appData.profile.studentId && !appData.profile.studentName;
+          if (!wasGuest && !confirm('다른 학생 정보로 변경되었습니다. 새 빈 계획표로 시작할까요? (취소 시 현재 계획 복사)')) {
+            activeStorageKey = newKey;
+            appData.profile = { studentId, studentName, className, startDate, endDate };
+          } else if (!wasGuest) {
+            activeStorageKey = newKey;
+            appData = createEmptyData(studentId, studentName, className, startDate, endDate);
+          } else {
+            activeStorageKey = newKey;
+            appData.profile = { studentId, studentName, className, startDate, endDate };
+          }
+        }
+      } else {
+        appData.profile = { studentId, studentName, className, startDate, endDate };
+      }
+
+      if (selectedDate < startDate || selectedDate > endDate) {
+        const today = getTodayStr();
+        selectedDate = (today >= startDate && today <= endDate) ? today : startDate;
+      }
+      saveData();
+      closeModal('modal-profile');
+      renderAll();
+      showToast('기본 정보와 방학 계획표 기간이 저장되었습니다.', 'success');
+    }
+
+    function handleSaveGoals(e) {
+      e.preventDefault();
+      appData.goals = [
+        document.getElementById('goal-1').value.trim(),
+        document.getElementById('goal-2').value.trim(),
+        document.getElementById('goal-3').value.trim()
+      ];
+      appData.rules = document.getElementById('study-rules-input').value.trim();
+      saveData();
+      closeModal('modal-goals');
+      renderAll();
+      showToast('핵심 목표와 공부 규칙이 저장되었습니다.', 'success');
+    }
+
+    // ==================== 공부 루틴 일괄 등록 ====================
+    let selectedRoutineDays = new Set([1, 3, 5]);
+
+    function renderRoutineWeekdays(initialArr) {
+      if (Array.isArray(initialArr)) selectedRoutineDays = new Set(initialArr);
+      const wrap = document.getElementById('routine-weekdays');
+      // 월 화 수 목 금 토 일 순서
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      wrap.innerHTML = order.map((dow) => {
+        const active = selectedRoutineDays.has(dow);
+        return `
+          <button type="button" onclick="toggleRoutineWeekday(${dow})" class="py-2.5 rounded-lg border-2 text-sm font-extrabold transition ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+          }">${DAY_NAMES[dow]}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleRoutineWeekday(dow) {
+      if (selectedRoutineDays.has(dow)) selectedRoutineDays.delete(dow);
+      else selectedRoutineDays.add(dow);
+      renderRoutineWeekdays();
+      updateRoutinePreview();
+    }
+
+    function applyRoutinePreset(subject, title, minutes, daysArr) {
+      if (!appData.subjects.includes(subject)) {
+        appData.subjects.unshift(subject);
+        saveData();
+        renderSubjectSelects();
+      }
+      document.getElementById('routine-subject').value = subject;
+      document.getElementById('routine-title').value = title;
+      document.getElementById('routine-minutes').value = minutes;
+      renderRoutineWeekdays(daysArr);
+      updateRoutinePreview();
+    }
+
+    function getRoutineTargetDates() {
+      const s = document.getElementById('routine-start').value;
+      const e = document.getElementById('routine-end').value;
+      return getDatesInRange(s, e).filter((d) => selectedRoutineDays.has(getDayOfWeek(d)));
+    }
+
+    function updateRoutinePreview() {
+      const targets = getRoutineTargetDates();
+      document.getElementById('routine-preview-count').textContent = `선택된 조건에 해당하는 날짜: 총 ${targets.length}일`;
+    }
+
+    function handleBatchRoutine(e) {
+      e.preventDefault();
+      const subject = document.getElementById('routine-subject').value.trim();
+      const title = document.getElementById('routine-title').value.trim();
+      const minutes = Math.max(5, Math.min(600, Number(document.getElementById('routine-minutes').value) || 60));
+      const skipDup = document.getElementById('routine-skip-dup').checked;
+      const targets = getRoutineTargetDates();
+
+      if (targets.length === 0) {
+        showToast('반복 요일과 기간에 해당하는 날짜가 없습니다.', 'warn');
+        return;
+      }
+
+      let added = 0;
+      for (const dateStr of targets) {
+        const dayObj = ensureDayObj(dateStr);
+        if (skipDup && dayObj.items.some((x) => x.subject === subject && x.title === title)) {
+          continue;
+        }
+        dayObj.items.push({
+          id: genId(),
+          subject,
+          title,
+          minutes,
+          status: 'pending',
+          reason: '',
+          carriedFrom: ''
+        });
+        added += 1;
+      }
+
+      saveData();
+      closeModal('modal-routine');
+      renderAll();
+      showToast(`공부 루틴이 총 ${added}개 날짜에 일괄 등록되었습니다.`, 'success');
+    }
+
+    // ==================== 과목 관리 ====================
+    function renderSubjectsManageList() {
+      const wrap = document.getElementById('subjects-manage-list');
+      wrap.innerHTML = appData.subjects.map((sub, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-300">
+          <span class="font-bold text-sm text-slate-900">${escapeHtml(sub)}</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="renameSubject(${idx})" class="px-2.5 py-1 text-xs font-bold bg-white border border-slate-300 rounded hover:bg-slate-100">수정</button>
+            <button type="button" onclick="removeSubject(${idx})" class="px-2.5 py-1 text-xs font-bold bg-white border border-rose-300 text-rose-700 rounded hover:bg-rose-50">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleAddSubject(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-subject-input');
+      const name = input.value.trim();
+      if (!name) return;
+      if (appData.subjects.includes(name)) {
+        showToast('이미 존재하는 과목명입니다.', 'warn');
+        return;
+      }
+      appData.subjects.push(name);
+      input.value = '';
+      saveData();
+      renderSubjectsManageList();
+      renderAll();
+    }
+
+    function renameSubject(idx) {
+      const oldName = appData.subjects[idx];
+      const nextName = prompt('새 과목명을 입력하세요:', oldName);
+      if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
+      const clean = nextName.trim().slice(0, 30);
+      if (appData.subjects.includes(clean)) {
+        showToast('이미 등록된 과목명입니다.', 'warn');
+        return;
+      }
+      appData.subjects[idx] = clean;
+      for (const dayObj of Object.values(appData.days)) {
+        for (const it of dayObj.items || []) {
+          if (it.subject === oldName) it.subject = clean;
+        }
+      }
+      saveData();
+      renderSubjectsManageList();
+      renderAll();
+    }
+
+    function removeSubject(idx) {
+      if (appData.subjects.length <= 1) {
+        showToast('최소 1개 이상의 과목이 필요합니다.', 'warn');
+        return;
+      }
+      appData.subjects.splice(idx, 1);
+      saveData();
+      renderSubjectsManageList();
+      renderAll();
+    }
+
+    function resetDefaultSubjects() {
+      appData.subjects = [...DEFAULT_SUBJECTS];
+      saveData();
+      renderSubjectsManageList();
+      renderAll();
+      showToast('기본 과목 템플릿으로 복원했습니다.', 'info');
+    }
+
+    // ==================== 백업(JSON), 엑셀(CSV), 인쇄(A4) ====================
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const idPart = sanitizeKeyPart(appData.profile.studentId) || '미입력';
+      const namePart = sanitizeKeyPart(appData.profile.studentName) || '학생';
+      const stamp = getTodayStr().replace(/-/g, '');
+      downloadBlob(
+        JSON.stringify(appData, null, 2),
+        `방학학습계획_${idPart}_${namePart}_${stamp}.json`,
+        'application/json;charset=utf-8'
+      );
+      showToast('JSON 백업 파일을 다운로드했습니다.', 'success');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || !parsed.profile || !parsed.days) {
+            throw new Error('형식 오류');
+          }
+          appData = {
+            ...createEmptyData(),
+            ...parsed,
+            profile: { ...createEmptyData().profile, ...parsed.profile },
+            subjects: Array.isArray(parsed.subjects) && parsed.subjects.length ? parsed.subjects : [...DEFAULT_SUBJECTS]
+          };
+          activeStorageKey = makeProfileKey(appData.profile.studentId, appData.profile.studentName);
+          selectedDate = appData.profile.startDate;
+          saveData();
+          closeModal('modal-backup');
+          renderAll();
+          showToast('JSON 백업 데이터를 성공적으로 불러왔습니다.', 'success');
+        } catch {
+          showToast('올바른 학습 계획표 JSON 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function csvEscape(val) {
+      const s = String(val == null ? '' : val).replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCSV() {
+      const statusKo = { done: '완료', partial: '부분 완료', pending: '미완료' };
+      const rows = [
+        ['학번', '이름', '학년반', '날짜', '요일', '과목', '학습내용', '목표시간(분)', '실천상태', '미완료사유', '이월출처', '오늘의회고']
+      ];
+      const dates = getDatesInRange(appData.profile.startDate, appData.profile.endDate);
+      for (const dateStr of dates) {
+        const dayObj = appData.days[dateStr];
+        if (!dayObj) continue;
+        const dow = DAY_NAMES[getDayOfWeek(dateStr)];
+        if (dayObj.items.length === 0 && dayObj.reflection) {
+          rows.push([
+            appData.profile.studentId, appData.profile.studentName, appData.profile.className,
+            dateStr, dow, '', '(계획 없음)', '', '', '', '', dayObj.reflection
+          ]);
+        } else {
+          for (const it of dayObj.items) {
+            rows.push([
+              appData.profile.studentId, appData.profile.studentName, appData.profile.className,
+              dateStr, dow, it.subject, it.title, it.minutes,
+              statusKo[it.status] || '미완료', it.reason || '', it.carriedFrom || '', dayObj.reflection || ''
+            ]);
+          }
+        }
+      }
+      const csvText = '\uFEFF' + rows.map((r) => r.map(csvEscape).join(',')).join('\r\n');
+      const idPart = sanitizeKeyPart(appData.profile.studentId) || '미입력';
+      const namePart = sanitizeKeyPart(appData.profile.studentName) || '학생';
+      downloadBlob(csvText, `방학학습점검_${idPart}_${namePart}.csv`, 'text/csv;charset=utf-8');
+      showToast('엑셀용 CSV 파일을 다운로드했습니다.', 'success');
+    }
+
+    function printA4Report() {
+      closeModal('modal-backup');
+      const m = computeAllMetrics();
+      const p = appData.profile;
+      const statusKo = { done: '완료', partial: '부분완료', pending: '미완료' };
+      const goals = (appData.goals || []).filter((g) => g && g.trim());
+
+      const subjectRows = m.subjectStats.filter((s) => s.total > 0).map((s) => `
+        <tr>
+          <td class="border border-slate-400 px-2 py-1 font-bold">${escapeHtml(s.subject)}</td>
+          <td class="border border-slate-400 px-2 py-1 text-center">${s.done}</td>
+          <td class="border border-slate-400 px-2 py-1 text-center">${s.partial}</td>
+          <td class="border border-slate-400 px-2 py-1 text-center">${s.pending}</td>
+          <td class="border border-slate-400 px-2 py-1 text-center">${(s.plannedMin / 60).toFixed(1)}h</td>
+          <td class="border border-slate-400 px-2 py-1 text-center font-bold">${s.rate}%</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="border border-slate-400 px-2 py-2 text-center text-slate-500">등록된 학습 항목이 없습니다.</td></tr>';
+
+      const dailyRows = m.dates.filter((d) => {
+        const obj = appData.days[d];
+        return obj && (obj.items.length > 0 || (obj.reflection && obj.reflection.trim()));
+      }).map((d) => {
+        const obj = appData.days[d];
+        const itemsText = obj.items.map((it) => {
+          const st = statusKo[it.status] || '미완료';
+          const r = it.reason ? ` (${it.reason})` : '';
+          return `[${st}] ${it.subject}: ${it.title} (${it.minutes}분)${r}`;
+        }).join('\n');
+        return `
+          <tr class="print-break-avoid">
+            <td class="border border-slate-400 px-2 py-1.5 whitespace-nowrap font-bold align-top">${d}<br/><span class="font-normal text-[10px]">(${DAY_NAMES[getDayOfWeek(d)]}요일)</span></td>
+            <td class="border border-slate-400 px-2 py-1.5 whitespace-pre-line align-top">${escapeHtml(itemsText || '-')}</td>
+            <td class="border border-slate-400 px-2 py-1.5 align-top">${escapeHtml(obj.reflection || '-')}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="3" class="border border-slate-400 px-2 py-3 text-center text-slate-500">기록된 일별 실천 내역이 없습니다.</td></tr>';
+
+      document.getElementById('print-report-root').innerHTML = `
+        <div class="text-slate-900 text-xs leading-relaxed space-y-4">
+          <div class="border-b-2 border-slate-900 pb-2 flex items-end justify-between">
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight">방학 중 자기주도학습 실천 점검 리포트</h1>
+              <p class="text-xs text-slate-700 mt-0.5">방학 기간: ${escapeHtml(p.startDate)} ~ ${escapeHtml(p.endDate)} · 출력일: ${getTodayStr()}</p>
+            </div>
+            <div class="text-right font-bold text-sm">
+              ${escapeHtml(p.className || '')} ${escapeHtml(p.studentId || '학번미입력')} ${escapeHtml(p.studentName || '이름미입력')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 print-break-avoid">
+            <div class="border border-slate-500 p-2.5 rounded">
+              <div class="font-extrabold border-b border-slate-300 pb-1 mb-1">다음 학기 핵심 목표</div>
+              <ol class="list-decimal list-inside space-y-0.5">${goals.map((g) => `<li>${escapeHtml(g)}</li>`).join('') || '<li>-</li>'}</ol>
+            </div>
+            <div class="border border-slate-500 p-2.5 rounded">
+              <div class="font-extrabold border-b border-slate-300 pb-1 mb-1">나만의 공부 규칙</div>
+              <div class="whitespace-pre-line">${escapeHtml(appData.rules || '-')}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center print-break-avoid">
+            <div class="border border-slate-500 p-2 rounded">
+              <div class="text-[11px] text-slate-600">전체 달성률</div>
+              <div class="text-lg font-extrabold">${m.overall.rate}%</div>
+            </div>
+            <div class="border border-slate-500 p-2 rounded">
+              <div class="text-[11px] text-slate-600">완료 / 부분 / 미완료</div>
+              <div class="text-sm font-extrabold mt-0.5">${m.overall.done} / ${m.overall.partial} / ${m.overall.pending}</div>
+            </div>
+            <div class="border border-slate-500 p-2 rounded">
+              <div class="text-[11px] text-slate-600">최장 연속 실천일</div>
+              <div class="text-lg font-extrabold">${m.bestStreak}일</div>
+            </div>
+            <div class="border border-slate-500 p-2 rounded">
+              <div class="text-[11px] text-slate-600">누적 실천 / 계획</div>
+              <div class="text-sm font-extrabold mt-0.5">${(m.overall.earnedMin / 60).toFixed(1)}h / ${(m.overall.plannedMin / 60).toFixed(1)}h</div>
+            </div>
+          </div>
+
+          <div class="print-break-avoid">
+            <h2 class="font-extrabold text-sm mb-1">1. 과목별 완료 현황</h2>
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-400 px-2 py-1 text-left">과목</th>
+                  <th class="border border-slate-400 px-2 py-1">완료</th>
+                  <th class="border border-slate-400 px-2 py-1">부분완료</th>
+                  <th class="border border-slate-400 px-2 py-1">미완료</th>
+                  <th class="border border-slate-400 px-2 py-1">계획시간</th>
+                  <th class="border border-slate-400 px-2 py-1">달성률</th>
+                </tr>
+              </thead>
+              <tbody>${subjectRows}</tbody>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="font-extrabold text-sm mb-1">2. 일별 학습 계획 및 자기성찰 기록</h2>
+            <table class="w-full border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-slate-200">
+                  <th class="border border-slate-400 px-2 py-1 text-left w-24">날짜</th>
+                  <th class="border border-slate-400 px-2 py-1 text-left">학습 계획 및 실천 상태</th>
+                  <th class="border border-slate-400 px-2 py-1 text-left w-48">오늘의 한 줄 회고</th>
+                </tr>
+              </thead>
+              <tbody>${dailyRows}</tbody>
+            </table>
+          </div>
+
+          <div class="border border-slate-600 p-3 rounded print-break-avoid space-y-3">
+            <div class="font-extrabold">3. 담당 교사 확인 및 지도 의견</div>
+            <div class="min-h-[48px] text-xs">${escapeHtml((appData.teacherFeedback && appData.teacherFeedback.text) || '')}</div>
+            <div class="flex justify-end gap-10 pt-2 border-t border-slate-300 text-xs font-bold">
+              <span>학생 확인: ________________ (인)</span>
+              <span>담당 교사 확인: ________________ (인)</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => window.print(), 100);
+    }
+
+    // ==================== Google Apps Script / Vercel 프록시 연동 ====================
+    function loadConnectionSettings() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const gasParam = params.get('gas');
+        const saved = JSON.parse(localStorage.getItem(CONN_SETTINGS_KEY) || '{}');
+        connState.gasUrl = (gasParam || saved.gasUrl || '').trim();
+        if (gasParam) {
+          localStorage.setItem(CONN_SETTINGS_KEY, JSON.stringify({ gasUrl: connState.gasUrl }));
+        }
+      } catch {
+        connState.gasUrl = '';
+      }
+    }
+
+    async function detectConnectionMode() {
+      // 1) Vercel 서버리스 프록시(/api/gas) 자동 감지
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        try {
+          const res = await fetch('/api/gas?action=ping', { method: 'GET', cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.ok && json.gasConfigured) {
+              connState.mode = 'vercel-proxy';
+              updateConnectionBadges();
+              return;
+            }
+          }
+        } catch {
+          // 로컬 파일 또는 Vercel 프록시 미사용 환경
+        }
+      }
+
+      // 2) 직접 GAS URL 설정 여부 확인
+      if (connState.gasUrl && connState.gasUrl.startsWith('https://script.google.com/')) {
+        connState.mode = 'direct-gas';
+      } else {
+        connState.mode = 'local';
+      }
+      updateConnectionBadges();
+    }
+
+    function updateConnectionBadges() {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const modalBadge = document.getElementById('modal-conn-badge');
+
+      if (connState.mode === 'vercel-proxy') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Vercel·시트 연동됨';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
+          modalBadge.textContent = 'Vercel 프록시(/api/gas) 자동 연결됨';
+        }
+      } else if (connState.mode === 'direct-gas') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = 'Google Sheets 연동됨';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-400';
+          modalBadge.textContent = 'GAS 웹 앱 URL 직접 연결됨';
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = '로컬 저장 모드';
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-1 rounded text-xs font-bold bg-amber-100 text-amber-900 border border-amber-400';
+          modalBadge.textContent = '미연결 (로컬 자동 저장만 활성)';
+        }
+      }
+    }
+
+    async function callGasApi(action, payload = {}) {
+      let endpoint = '';
+      if (connState.mode === 'vercel-proxy') {
+        endpoint = '/api/gas';
+      } else if (connState.gasUrl) {
+        endpoint = connState.gasUrl;
+      } else {
+        throw new Error('Google Sheets 연동이 설정되지 않았습니다. [교사 점검·연동]에서 GAS URL을 입력하거나 Vercel 환경변수를 설정해 주세요.');
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload }),
+        redirect: 'follow'
+      });
+
+      const raw = await res.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        throw new Error('서버 응답을 해석할 수 없습니다. Apps Script 웹 앱 배포 권한(모든 사용자)을 확인해 주세요.');
+      }
+      if (!parsed.ok) {
+        throw new Error(parsed.error || '요청 처리 중 오류가 발생했습니다.');
+      }
+      return parsed;
+    }
+
+    async function saveGasUrlSetting() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      connState.gasUrl = url;
+      localStorage.setItem(CONN_SETTINGS_KEY, JSON.stringify({ gasUrl: url }));
+      if (!url) {
+        await detectConnectionMode();
+        showToast('직접 URL을 비웠습니다.', 'info');
+        return;
+      }
+      if (!url.startsWith('https://script.google.com/')) {
+        showToast('올바른 Google Apps Script 웹 앱 URL(https://script.google.com/...)을 입력해 주세요.', 'warn');
+        return;
+      }
+      connState.mode = 'direct-gas';
+      updateConnectionBadges();
+      try {
+        const res = await callGasApi('ping', {});
+        showToast(`연결 성공! 시트: ${res.spreadsheetName || '확인됨'}`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function submitToGoogleSheet() {
+      const p = appData.profile;
+      if (!p.studentId || !p.studentName) {
+        openModal('modal-profile');
+        showToast('제출 전에 먼저 학번과 이름을 입력해 주세요.', 'warn');
+        return;
+      }
+      if (connState.mode === 'local' && !connState.gasUrl) {
+        openModal('modal-teacher');
+        showToast('Google Sheets 연동 설정이 필요합니다.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('btn-header-submit');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '제출 중...';
+
+      try {
+        const m = computeAllMetrics();
+        const latestReflection = m.reflections.length > 0
+          ? `[${m.reflections[0].date}] ${m.reflections[0].text}`
+          : '';
+
+        const payload = {
+          studentId: p.studentId,
+          studentName: p.studentName,
+          className: p.className || '',
+          startDate: p.startDate,
+          endDate: p.endDate,
+          goalsText: (appData.goals || []).filter(Boolean).join(' / '),
+          rulesText: appData.rules || '',
+          summary: {
+            totalRate: m.overall.rate,
+            weekRate: m.weekly.rate,
+            currentStreak: m.currentStreak,
+            bestStreak: m.bestStreak,
+            doneCount: m.overall.done,
+            partialCount: m.overall.partial,
+            pendingCount: m.overall.pending,
+            totalCount: m.overall.total,
+            plannedMinutes: m.overall.plannedMin,
+            latestReflection
+          },
+          snapshotJson: JSON.stringify(appData)
+        };
+
+        const res = await callGasApi('submitStudent', payload);
+        appData.lastSubmittedAt = res.submittedAt || new Date().toLocaleString('ko-KR');
+        if (res.teacherFeedback && res.teacherFeedback.text) {
+          appData.teacherFeedback = res.teacherFeedback;
+        }
+        saveData();
+        renderAll();
+        showToast('Google Sheets에 학습 실천 현황이 안전하게 제출되었습니다.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
+    async function fetchTeacherFeedback() {
+      if (!appData.profile.studentId || !appData.profile.studentName) return;
+      try {
+        const res = await callGasApi('getFeedback', {
+          studentId: appData.profile.studentId,
+          studentName: appData.profile.studentName
+        });
+        if (res.teacherFeedback && res.teacherFeedback.text) {
+          appData.teacherFeedback = res.teacherFeedback;
+          saveData();
+          renderAll();
+          showToast('최신 교사 피드백을 불러왔습니다.', 'success');
+        } else {
+          showToast('아직 등록된 교사 피드백이 없습니다.', 'info');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== 교사 공유 점검 대시보드 ====================
+    async function handleTeacherLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('teacher-pin-input').value.trim();
+      if (!pin) return;
+      try {
+        teacherState.pinHash = await sha256Hex(pin);
+        await refreshTeacherList();
+        document.getElementById('teacher-auth-box').classList.add('hidden');
+        document.getElementById('teacher-dashboard-box').classList.remove('hidden');
+        document.getElementById('teacher-pin-input').value = '';
+        showToast('교사 점검 대시보드에 연결되었습니다.', 'success');
+      } catch (err) {
+        teacherState.pinHash = '';
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function refreshTeacherList() {
+      const res = await callGasApi('teacherList', { pinHash: teacherState.pinHash });
+      teacherState.students = Array.isArray(res.students) ? res.students : [];
+      renderTeacherTable();
+    }
+
+    function renderTeacherTable() {
+      const q = (document.getElementById('teacher-search-input').value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('teacher-sort-select').value;
+
+      let list = teacherState.students.filter((s) => {
+        if (!q) return true;
+        return `${s.studentId} ${s.studentName} ${s.className}`.toLowerCase().includes(q);
+      });
+
+      if (sortBy === 'id') list.sort((a, b) => String(a.studentId).localeCompare(String(b.studentId)));
+      else if (sortBy === 'rateDesc') list.sort((a, b) => (b.totalRate || 0) - (a.totalRate || 0));
+      else if (sortBy === 'rateAsc') list.sort((a, b) => (a.totalRate || 0) - (b.totalRate || 0));
+      else if (sortBy === 'recent') list.sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+
+      const avgRate = list.length > 0
+        ? Math.round(list.reduce((acc, s) => acc + (Number(s.totalRate) || 0), 0) / list.length)
+        : 0;
+      const highCount = list.filter((s) => (Number(s.totalRate) || 0) >= 80).length;
+
+      document.getElementById('teacher-summary-stats').innerHTML = `
+        <div class="bg-slate-100 border border-slate-300 rounded-lg p-2.5">
+          <div class="text-xs font-bold text-slate-600">제출 학생 수</div>
+          <div class="text-lg font-extrabold text-slate-900">${list.length}명</div>
+        </div>
+        <div class="bg-slate-100 border border-slate-300 rounded-lg p-2.5">
+          <div class="text-xs font-bold text-slate-600">평균 전체 달성률</div>
+          <div class="text-lg font-extrabold text-slate-900">${avgRate}%</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-400 rounded-lg p-2.5">
+          <div class="text-xs font-bold text-emerald-800">우수 실천 (80%↑)</div>
+          <div class="text-lg font-extrabold text-emerald-900">${highCount}명</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById('teacher-students-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">제출된 학생 기록이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const rateCls = s.totalRate >= 80 ? 'text-emerald-700' : s.totalRate >= 40 ? 'text-amber-700' : 'text-rose-700';
+        const origIdx = teacherState.students.indexOf(s);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-bold">${escapeHtml(s.studentId)}</td>
+            <td class="px-3 py-2.5 font-bold">${escapeHtml(s.studentName)} <span class="text-xs font-normal text-slate-500">${escapeHtml(s.className || '')}</span></td>
+            <td class="px-3 py-2.5 font-extrabold ${rateCls}">${s.totalRate}% <span class="text-xs font-normal text-slate-500">(${s.doneCount}/${s.totalCount})</span></td>
+            <td class="px-3 py-2.5 font-bold">${s.weekRate}%</td>
+            <td class="px-3 py-2.5 font-bold">${s.currentStreak}일</td>
+            <td class="px-3 py-2.5 text-xs text-slate-600">${escapeHtml(s.submittedAt || '-')}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" onclick="inspectStudentByIndex(${origIdx})" class="px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold">상세 점검</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function inspectStudentByIndex(idx) {
+      const target = teacherState.students[idx];
+      if (!target) return;
+      await inspectStudentDetail(target.studentId, target.studentName);
+    }
+
+    async function inspectStudentDetail(studentId, studentName) {
+      try {
+        const res = await callGasApi('teacherGetStudent', {
+          pinHash: teacherState.pinHash,
+          studentId,
+          studentName
+        });
+        const snap = res.snapshotJson ? JSON.parse(res.snapshotJson) : null;
+        const summary = teacherState.students.find((s) => String(s.studentId) === String(studentId) && s.studentName === studentName);
+        teacherState.selectedStudent = { studentId, studentName };
+
+        document.getElementById('teacher-detail-title').textContent = `${studentId} ${studentName} 학습 실천 상세 점검`;
+        document.getElementById('teacher-fb-input').value = (summary && summary.teacherFeedback) || '';
+
+        let detailHtml = '';
+        if (snap && snap.days) {
+          const dates = Object.keys(snap.days).sort().reverse();
+          const goals = (snap.goals || []).filter(Boolean).join(' · ') || '-';
+          const recentDays = dates.slice(0, 10).map((d) => {
+            const obj = snap.days[d];
+            const items = (obj.items || []).map((it) => {
+              const tag = it.status === 'done' ? '[완료]' : it.status === 'partial' ? '[부분]' : '[미완료]';
+              return `${tag} ${it.subject}: ${it.title}${it.reason ? ` (${it.reason})` : ''}`;
+            }).join(' / ');
+            return `
+              <div class="p-2 bg-white border border-slate-200 rounded text-xs">
+                <div class="font-extrabold text-slate-800">${d}</div>
+                <div class="text-slate-700 mt-0.5">${escapeHtml(items || '계획 없음')}</div>
+                ${obj.reflection ? `<div class="text-blue-900 font-semibold mt-1">회고: ${escapeHtml(obj.reflection)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          detailHtml = `
+            <div class="bg-white border border-slate-200 rounded p-2.5 text-xs space-y-1">
+              <div><strong>핵심 목표:</strong> ${escapeHtml(goals)}</div>
+              <div><strong>공부 규칙:</strong> ${escapeHtml(snap.rules || '-')}</div>
+            </div>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto">${recentDays || '<p class="text-xs text-slate-500">기록 없음</p>'}</div>
+          `;
+        } else {
+          detailHtml = `<p class="text-xs text-slate-600">최근 회고: ${escapeHtml((summary && summary.latestReflection) || '없음')}</p>`;
+        }
+
+        document.getElementById('teacher-detail-content').innerHTML = detailHtml;
+        document.getElementById('teacher-detail-panel').classList.remove('hidden');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function saveTeacherFeedback() {
+      if (!teacherState.selectedStudent) return;
+      const text = document.getElementById('teacher-fb-input').value.trim();
+      try {
+        await callGasApi('teacherSaveFeedback', {
+          pinHash: teacherState.pinHash,
+          studentId: teacherState.selectedStudent.studentId,
+          studentName: teacherState.selectedStudent.studentName,
+          feedback: text
+        });
+        showToast('교사 피드백을 Google Sheets에 저장했습니다.', 'success');
+        await refreshTeacherList();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function exportTeacherCSV() {
+      const rows = [['학번', '이름', '학년반', '전체달성률(%)', '이번주달성률(%)', '연속실천일', '완료', '부분완료', '미완료', '총항목', '최근회고', '교사피드백', '제출시각']];
+      for (const s of teacherState.students) {
+        rows.push([
+          s.studentId, s.studentName, s.className, s.totalRate, s.weekRate,
+          s.currentStreak, s.doneCount, s.partialCount, s.pendingCount, s.totalCount,
+          s.latestReflection, s.teacherFeedback, s.submittedAt
+        ]);
+      }
+      const csv = '\uFEFF' + rows.map((r) => r.map(csvEscape).join(',')).join('\r\n');
+      downloadBlob(csv, `학급_방학학습점검_${getTodayStr().replace(/-/g, '')}.csv`, 'text/csv;charset=utf-8');
+    }
+
+    // ==================== 초기화 ====================
+    async function initApp() {
+      loadConnectionSettings();
+
+      const savedActiveKey = localStorage.getItem(ACTIVE_PROFILE_KEY);
+      if (savedActiveKey) {
+        const loaded = loadProfileByKey(savedActiveKey);
+        if (loaded) {
+          activeStorageKey = savedActiveKey;
+          appData = loaded;
+        }
+      }
+
+      if (!appData) {
+        activeStorageKey = makeProfileKey('', '');
+        appData = createEmptyData();
+        saveData();
+      }
+
+      const today = getTodayStr();
+      selectedDate = (today >= appData.profile.startDate && today <= appData.profile.endDate)
+        ? today
+        : appData.profile.startDate;
+
+      switchView('daily');
+      renderAll();
+      await detectConnectionMode();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden'));
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('modal-overlay')) {
+        e.target.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
