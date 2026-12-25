@@ -31,42 +31,45 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm print:hidden" aria-live="polite"></div>
 
   <div id="app-root" class="min-h-screen flex flex-col">
-    <!-- 상단 헤더: 학생 모드 / 교사 모드 즉시 전환 -->
+    <!-- 상단 헤더: 학생 모드 / 교사 모드 전환 -->
     <header class="bg-slate-900 text-white border-b-2 border-slate-700 sticky top-0 z-30">
       <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">방학 자기주도학습 계획표</h1>
-          <p id="header-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">학번과 이름을 입력해 시작하세요.</p>
+          <p id="header-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">기본정보에서 학번과 이름을 입력해 시작하세요.</p>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex bg-slate-800 border border-slate-600 rounded-lg p-0.5" role="tablist" aria-label="모드 전환">
-            <button type="button" id="mode-btn-student" onclick="switchAppMode('student')" class="px-3.5 py-2 rounded-md text-sm font-extrabold transition">학생 모드</button>
-            <button type="button" id="mode-btn-teacher" onclick="switchAppMode('teacher')" class="px-3.5 py-2 rounded-md text-sm font-extrabold transition">교사 모드</button>
-          </div>
-          <button type="button" id="btn-header-submit" onclick="submitToGoogleSheet()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-sm font-extrabold text-white transition">
-            선생님께 제출
-          </button>
+        <div class="inline-flex bg-slate-800 border border-slate-600 rounded-lg p-0.5" role="tablist" aria-label="모드 전환">
+          <button type="button" id="mode-btn-student" onclick="switchAppMode('student')" class="px-4 py-2 rounded-md text-sm font-extrabold transition">학생 모드</button>
+          <button type="button" id="mode-btn-teacher" onclick="switchAppMode('teacher')" class="px-4 py-2 rounded-md text-sm font-extrabold transition">교사 모드</button>
         </div>
       </div>
     </header>
 
     <!-- ==================== 학생 모드 화면 ==================== -->
     <main id="screen-student" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
-      <!-- 상단 고정: 핵심 목표 & 공부 규칙 -->
-      <section class="bg-white border-2 border-slate-300 rounded-xl p-4">
+      <!-- 주간 멘탈 강화 명언 (일주일마다 자동 변경) -->
+      <section class="bg-slate-900 text-white border-2 border-slate-800 rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <span id="weekly-quote-week" class="inline-block px-2 py-0.5 rounded bg-slate-700 text-[11px] font-extrabold text-slate-200">이번 주 멘탈 명언</span>
+          <p id="weekly-quote-text" class="text-sm sm:text-base font-extrabold tracking-tight text-white mt-1"></p>
+        </div>
+        <span id="student-nickname-badge" class="self-start sm:self-center px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-extrabold text-emerald-300 shrink-0">별명: 미배정</span>
+      </section>
+
+      <!-- 상단 고정: 핵심 목표 · 공부 규칙 -->
+      <section class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">핵심 목표 · 규칙</span>
             <span id="sync-pill" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">로컬 저장</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">기본정보·기간</button>
+            <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">학생 로그인·기간</button>
             <button type="button" onclick="openModal('modal-goals')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs sm:text-sm font-bold text-white">목표·규칙 수정</button>
           </div>
         </div>
 
-        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
             <div class="text-xs font-bold text-slate-500 mb-1">다음 학기 핵심 목표</div>
             <ol id="banner-goals-list" class="list-decimal list-inside space-y-0.5 font-semibold text-slate-900"></ol>
@@ -76,15 +79,21 @@
             <p id="banner-rules-text" class="text-slate-800 whitespace-pre-line"></p>
           </div>
         </div>
+      </section>
 
-        <!-- 담당 교사 피드백 배너 -->
-        <div id="teacher-feedback-banner" class="hidden mt-3 bg-blue-50 border-2 border-blue-700 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-extrabold text-blue-900">담당 교사 피드백 <span id="teacher-feedback-time" class="font-normal text-blue-700"></span></div>
-            <p id="teacher-feedback-text" class="text-sm font-semibold text-slate-900 mt-0.5 leading-relaxed"></p>
+      <!-- 항상 보이는 학생용 '선생님 점검 및 피드백' 확인 영역 -->
+      <section class="bg-blue-50/70 border-2 border-blue-800 rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-extrabold text-blue-950">선생님 점검 및 피드백</span>
+            <span id="student-checked-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700">확인 대기 중</span>
+            <span id="teacher-feedback-time" class="text-xs text-blue-800"></span>
           </div>
-          <button type="button" onclick="fetchTeacherFeedback()" class="self-start sm:self-center px-3 py-1.5 rounded-lg bg-blue-800 text-white text-xs font-bold shrink-0">새로고침</button>
+          <button type="button" onclick="fetchTeacherFeedback()" class="px-3 py-1.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold shrink-0">피드백 새로고침</button>
         </div>
+        <p id="teacher-feedback-text" class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed bg-white border border-blue-200 rounded-lg p-3">
+          아직 등록된 선생님 피드백이 없습니다. 하단 [선생님께 제출하기] 후 선생님이 점검하시면 이곳에 피드백이 표시됩니다.
+        </p>
       </section>
 
       <!-- 핵심 요약 지표 3개 -->
@@ -115,7 +124,7 @@
         <nav class="inline-flex bg-white border-2 border-slate-300 rounded-xl p-1">
           <button type="button" id="tab-daily" onclick="switchStudentTab('daily')" class="px-4 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">일간 점검</button>
           <button type="button" id="tab-weekly" onclick="switchStudentTab('weekly')" class="px-4 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">주간·자동 계획</button>
-          <button type="button" id="tab-dashboard" onclick="switchStudentTab('dashboard')" class="px-4 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">현황·백업</button>
+          <button type="button" id="tab-dashboard" onclick="switchStudentTab('dashboard')" class="px-4 py-2 rounded-lg text-sm sm:text-base font-extrabold transition">현황·랭킹·백업</button>
         </nav>
 
         <div class="flex items-center gap-2">
@@ -136,16 +145,14 @@
             <button type="button" onclick="moveSelectedDate(1)" class="px-3 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-200 font-bold text-sm">&rarr;</button>
             <button type="button" onclick="jumpToToday()" class="px-3 py-2 rounded-lg border-2 border-slate-700 bg-white hover:bg-slate-100 font-bold text-sm">오늘</button>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <input type="date" id="date-jump-input" onchange="selectDate(this.value)" class="px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" aria-label="날짜 선택" />
             <button type="button" onclick="carryOverAllIncomplete()" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold">미완료 내일로 미루기</button>
           </div>
         </div>
 
-        <!-- 일요일 밀린 공부 안내 (일요일 선택 시만 표시) -->
         <div id="sunday-banner" class="hidden bg-amber-50 border-2 border-amber-500 rounded-xl px-4 py-3 text-sm font-bold text-amber-950">
-          오늘은 일요일(밀린 공부 해치우기 날)입니다. 주중에 미완료된 계획을 점검하고 정리해 보세요.
+          오늘은 일요일(밀린 공부 해치우기 날)입니다. 주중에 미완료된 계획을 정리하고 완료해 보세요.
         </div>
 
         <!-- 하루 계획 직접 추가 -->
@@ -154,7 +161,6 @@
             <span class="text-xs font-extrabold text-slate-600 mr-1">빠른 예습 프리셋:</span>
             <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
           </div>
-
           <form onsubmit="handleAddItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <select id="item-subject" required class="sm:col-span-3 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm sm:text-base font-bold"></select>
             <input type="text" id="item-title" required maxlength="140" placeholder="교재명·페이지 / 인강·강수 / 단어 등 학습 내용" class="sm:col-span-5 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm sm:text-base" />
@@ -166,7 +172,7 @@
           </form>
         </div>
 
-        <!-- 오늘의 학습 목록 -->
+        <!-- 오늘의 학습 목록 (5단계 세분 체크: 미완료 / 25% / 50% / 75% / 완료) -->
         <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">오늘의 학습 목록</h2>
@@ -187,7 +193,6 @@
 
       <!-- ================= [학생 탭 2] 주간·자동 계획 ================= -->
       <section id="view-weekly" class="hidden space-y-4">
-        <!-- 1) 요일별 학습량 비중 설정 (총 100%, 일요일 50% 미만 강제) -->
         <div class="bg-white border-2 border-slate-300 rounded-xl p-4 sm:p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div>
@@ -201,20 +206,17 @@
               <button type="button" onclick="normalizeWeightsTo100()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">자동 100% 맞춤</button>
             </div>
           </div>
-
           <div id="weekly-weights-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
           <p id="weight-error-msg" class="hidden text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-lg px-3 py-2"></p>
         </div>
 
-        <!-- 2) 과목별 교재 / 인강 / 영어 단어 자동 계획 생성기 -->
         <div class="bg-white border-2 border-slate-300 rounded-xl p-4 sm:p-5 space-y-4">
           <div class="border-b border-slate-200 pb-2.5">
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">2. 과목별 교재 · 인강 · 영어 단어 일별 자동 계획 세우기</h2>
-            <p class="text-xs text-slate-600 mt-0.5">과목과 활용 유형을 고르고 전체 분량을 입력하면 위 요일별 비중에 맞춰 방학 전체 일별 계획이 자동 생성됩니다. (생성 후 일간 점검에서 직접 수정 가능)</p>
+            <p class="text-xs text-slate-600 mt-0.5">과목별 교재·인강·단어 계획을 여러 개 추가할 수 있으며, 생성 후 일간 점검에서 직접 수정 가능합니다.</p>
           </div>
 
           <form onsubmit="handleGenerateResourcePlan(event)" class="space-y-3.5">
-            <!-- 과목 선택 + 유형 분기 -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="plan-subject" class="block text-xs font-extrabold text-slate-700 mb-1">과목 선택</label>
@@ -226,7 +228,6 @@
               </div>
             </div>
 
-            <!-- 유형별 동적 입력칸 -->
             <div id="plan-fields-book" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <div class="sm:col-span-6">
                 <label for="book-name" class="block text-xs font-bold text-slate-700 mb-1">교재 이름</label>
@@ -272,7 +273,6 @@
               </div>
             </div>
 
-            <!-- 기간 + 일일 예상시간 + 미리보기 + 등록 버튼 -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div class="sm:col-span-3">
                 <label for="plan-start-date" class="block text-xs font-bold text-slate-700 mb-1">시작일</label>
@@ -287,28 +287,19 @@
                 <input type="number" id="plan-minutes" min="5" max="360" step="5" value="50" required class="w-full px-2.5 py-2 rounded-lg border-2 border-slate-300 text-sm font-bold text-center" />
               </div>
               <div class="sm:col-span-4">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-extrabold transition">
-                  일별 계획 자동 생성
-                </button>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm sm:text-base font-extrabold transition">일별 계획 자동 생성</button>
               </div>
             </div>
 
-            <div id="plan-preview-box" class="bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800">
-              분량을 입력하면 일별 자동 배분 미리보기가 표시됩니다.
-            </div>
+            <div id="plan-preview-box" class="bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800"></div>
           </form>
 
-          <!-- 등록된 과목별 교재·인강·단어 계획 목록 -->
           <div class="pt-3 border-t border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-extrabold text-slate-900">등록된 교재 · 인강 · 단어 계획</h3>
-              <span class="text-xs text-slate-500">과목별로 여러 교재와 인강을 계속 추가할 수 있습니다.</span>
-            </div>
+            <h3 class="text-sm font-extrabold text-slate-900">등록된 교재 · 인강 · 단어 계획</h3>
             <div id="registered-plans-list" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- 3) 주간 7일 계획표 -->
         <div class="space-y-3">
           <div class="bg-white border-2 border-slate-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -322,8 +313,20 @@
         </div>
       </section>
 
-      <!-- ================= [학생 탭 3] 현황 및 백업·인쇄 ================= -->
+      <!-- ================= [학생 탭 3] 현황 · 별명 랭킹 · 백업 ================= -->
       <section id="view-dashboard" class="hidden space-y-4">
+        <!-- 별명 기반 학생 학습 랭킹 보드 -->
+        <div class="bg-white border-2 border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">학급 학습 실천 랭킹 (별명 공개)</h2>
+              <p class="text-xs text-slate-600">실명 대신 교사가 배정한 별명으로 전체 달성률과 연속 실천일 순위를 확인합니다.</p>
+            </div>
+            <button type="button" onclick="refreshRanking()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">랭킹 새로고침</button>
+          </div>
+          <div id="student-ranking-list" class="space-y-2"></div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
@@ -352,10 +355,7 @@
         </div>
 
         <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">백업 · 엑셀 · A4 인쇄</h2>
-            <span id="backup-last-submit" class="text-xs font-semibold text-slate-600">아직 제출 기록이 없습니다.</span>
-          </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-200 pb-2">백업 · 엑셀 · A4 인쇄</h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <button type="button" onclick="exportJSON()" class="py-3 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">JSON 백업 저장</button>
             <label class="py-3 px-3 rounded-lg bg-white hover:bg-slate-100 border-2 border-slate-400 text-slate-900 text-sm font-bold text-center cursor-pointer">
@@ -367,18 +367,29 @@
           </div>
         </div>
       </section>
+
+      <!-- 하단 고정 위치: 선생님께 제출 영역 -->
+      <section class="bg-emerald-50 border-2 border-emerald-700 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-base font-extrabold text-emerald-950">오늘 실천 점검을 마쳤나요?</div>
+          <p id="bottom-submit-status" class="text-xs sm:text-sm font-semibold text-emerald-800 mt-0.5">아직 Google Sheets 제출 기록이 없습니다.</p>
+        </div>
+        <button type="button" id="btn-bottom-submit" onclick="submitToGoogleSheet()" class="px-6 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-base font-extrabold transition shrink-0">
+          선생님께 제출하기
+        </button>
+      </section>
     </main>
 
-    <!-- ==================== 교사 모드 전용 화면 ==================== -->
+    <!-- ==================== 교사 점검 화면 (교사 모드) ==================== -->
     <main id="screen-teacher" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
       <div class="bg-white border-2 border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">교사 공유 점검 화면</h2>
+          <h2 class="text-lg font-extrabold text-slate-900">교사 점검 화면</h2>
           <p id="teacher-conn-status" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">연동 상태 확인 중...</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleGasSettingsBox()" class="px-3.5 py-2 rounded-lg border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-800">구글 시트 연동 설정</button>
-          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">잠금(로그아웃)</button>
+          <button type="button" id="btn-teacher-logout" onclick="teacherLogout()" class="hidden px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">잠금</button>
         </div>
       </div>
 
@@ -394,85 +405,195 @@
       <!-- 교사 PIN 로그인 카드 -->
       <div id="teacher-login-card" class="max-w-md mx-auto bg-white border-2 border-slate-800 rounded-xl p-6 space-y-4 shadow-sm">
         <div class="text-center space-y-1">
-          <h3 class="text-lg font-extrabold text-slate-900">교사 관리자 PIN 로그인</h3>
-          <p class="text-xs text-slate-600">PIN 입력 후 학생 현황 점검과 AI 맞춤 피드백을 사용할 수 있습니다.</p>
+          <h3 class="text-lg font-extrabold text-slate-900">교사 점검 화면 로그인</h3>
+          <p class="text-xs text-slate-600">교사 PIN 입력 후 학생 등록, 별명 랭킹, AI 맞춤 피드백을 관리합니다.</p>
         </div>
         <form onsubmit="handleTeacherLogin(event)" class="space-y-3">
           <input type="password" id="teacher-pin-input" required autocomplete="off" placeholder="교사용 PIN 입력" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-center text-lg font-extrabold tracking-widest focus:border-slate-900 focus:outline-none" />
-          <button type="submit" id="btn-teacher-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">교사 화면 열기</button>
+          <button type="submit" id="btn-teacher-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">교사 점검 화면 열기</button>
         </form>
         <p class="text-xs text-center text-slate-500">비밀번호는 Apps Script 스크립트 속성(<code>TEACHER_PIN</code>)에서 변경할 수 있습니다.</p>
         <div id="teacher-local-preview-wrap" class="hidden pt-2 border-t border-slate-200 text-center">
           <button type="button" onclick="openTeacherLocalPreview()" class="text-xs font-bold text-slate-700 hover:text-slate-900 underline">
-            구글 시트 연동 전, 이 기기 데이터로 교사 화면 미리보기
+            구글 시트 연동 전, 이 기기 데이터로 교사 점검 화면 미리보기
           </button>
         </div>
       </div>
 
       <!-- 교사 대시보드 본문 -->
       <div id="teacher-dashboard-box" class="hidden space-y-4">
-        <div id="teacher-summary-stats" class="grid grid-cols-3 gap-3 text-center"></div>
+        <!-- 교사 내부 탭 -->
+        <nav class="inline-flex bg-white border-2 border-slate-300 rounded-xl p-1">
+          <button type="button" id="ttab-inspect" onclick="switchTeacherTab('inspect')" class="px-4 py-2 rounded-lg text-sm font-extrabold transition">학생 점검·피드백</button>
+          <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-lg text-sm font-extrabold transition">학생 등록·별명 관리</button>
+          <button type="button" id="ttab-ranking" onclick="switchTeacherTab('ranking')" class="px-4 py-2 rounded-lg text-sm font-extrabold transition">별명 학습 랭킹</button>
+        </nav>
 
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="teacher-search-input" oninput="renderTeacherTable()" placeholder="학번·이름 검색" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
-              <select id="teacher-sort-select" onchange="renderTeacherTable()" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold bg-white">
-                <option value="id">학번순</option>
-                <option value="rateDesc">달성률 높은순</option>
-                <option value="rateAsc">달성률 낮은순</option>
-                <option value="recent">최근 제출순</option>
-              </select>
+        <!-- [교사 탭 1] 학생 점검 및 확인·피드백 -->
+        <div id="tview-inspect" class="space-y-4">
+          <div id="teacher-summary-stats" class="grid grid-cols-3 gap-3 text-center"></div>
+
+          <div class="bg-white border-2 border-slate-300 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="teacher-search-input" oninput="renderTeacherTable()" placeholder="학번·이름·별명 검색" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+                <select id="teacher-sort-select" onchange="renderTeacherTable()" class="px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold bg-white">
+                  <option value="id">학번순</option>
+                  <option value="rateDesc">달성률 높은순</option>
+                  <option value="rateAsc">달성률 낮은순</option>
+                  <option value="recent">최근 제출순</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="refreshTeacherAll()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">새로고침</button>
+                <button type="button" onclick="exportTeacherCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs sm:text-sm font-bold">학급 CSV</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="refreshTeacherList()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-bold">새로고침</button>
-              <button type="button" onclick="exportTeacherCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs sm:text-sm font-bold">학급 CSV</button>
+
+            <div class="overflow-x-auto border border-slate-300 rounded-lg">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-900 text-white text-xs">
+                  <tr>
+                    <th class="px-3 py-2.5">학번</th>
+                    <th class="px-3 py-2.5">이름 (별명)</th>
+                    <th class="px-3 py-2.5">전체 달성률</th>
+                    <th class="px-3 py-2.5">이번주</th>
+                    <th class="px-3 py-2.5">연속일</th>
+                    <th class="px-3 py-2.5 text-center">교사확인</th>
+                    <th class="px-3 py-2.5 text-center">점검</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-students-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-slate-300 rounded-lg">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-slate-900 text-white text-xs">
-                <tr>
-                  <th class="px-3 py-2.5">학번</th>
-                  <th class="px-3 py-2.5">이름</th>
-                  <th class="px-3 py-2.5">전체 달성률</th>
-                  <th class="px-3 py-2.5">이번주</th>
-                  <th class="px-3 py-2.5">연속일</th>
-                  <th class="px-3 py-2.5">제출시각</th>
-                  <th class="px-3 py-2.5 text-center">점검</th>
-                </tr>
-              </thead>
-              <tbody id="teacher-students-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
-            </table>
+          <!-- 선택 학생 상세 점검 · 교사 확인함 · 칭찬/격려/야단침 % AI 피드백 -->
+          <div id="teacher-detail-panel" class="hidden bg-white border-2 border-slate-900 rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+              <h3 id="teacher-detail-title" class="text-base sm:text-lg font-extrabold text-slate-900">-</h3>
+              <button type="button" onclick="document.getElementById('teacher-detail-panel').classList.add('hidden')" class="px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">닫기</button>
+            </div>
+
+            <div id="teacher-detail-content" class="space-y-3 text-sm"></div>
+
+            <!-- 교사 확인함 체크 + 칭찬/격려/야단침 비율(%) 피드백 생성 -->
+            <div class="pt-3 border-t border-slate-200 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-300 rounded-xl p-3">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="teacher-checked-checkbox" class="w-5 h-5 accent-emerald-700" />
+                  <span class="text-sm sm:text-base font-extrabold text-slate-900">교사 확인함 체크 (학생 화면에 '선생님 확인 완료' 표시)</span>
+                </label>
+                <span id="teacher-ai-status" class="text-xs font-bold text-blue-800"></span>
+              </div>
+
+              <!-- 칭찬 / 격려 / 야단침 비율(%) 컨트롤 -->
+              <div class="bg-slate-50 border-2 border-slate-300 rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-extrabold text-slate-900">피드백 성향 비율 설정 (총 100%)</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setTonePreset(60, 30, 10)" class="px-2.5 py-1 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-xs font-bold">칭찬 중심 (60/30/10)</button>
+                    <button type="button" onclick="setTonePreset(40, 40, 20)" class="px-2.5 py-1 rounded bg-white border border-slate-400 text-slate-800 text-xs font-bold">균형 지도 (40/40/20)</button>
+                    <button type="button" onclick="setTonePreset(10, 30, 60)" class="px-2.5 py-1 rounded bg-rose-100 border border-rose-500 text-rose-900 text-xs font-bold">따끔한 자극 (10/30/60)</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="bg-white border border-emerald-400 rounded-lg p-3 space-y-1.5">
+                    <div class="flex justify-between text-xs font-extrabold text-emerald-900">
+                      <span>칭찬</span><span id="tone-praise-label">40%</span>
+                    </div>
+                    <input type="range" id="tone-praise" min="0" max="100" step="5" value="40" oninput="onToneSliderChange('praise')" class="w-full accent-emerald-700" />
+                  </div>
+                  <div class="bg-white border border-blue-400 rounded-lg p-3 space-y-1.5">
+                    <div class="flex justify-between text-xs font-extrabold text-blue-900">
+                      <span>격려</span><span id="tone-encourage-label">40%</span>
+                    </div>
+                    <input type="range" id="tone-encourage" min="0" max="100" step="5" value="40" oninput="onToneSliderChange('encourage')" class="w-full accent-blue-700" />
+                  </div>
+                  <div class="bg-white border border-rose-400 rounded-lg p-3 space-y-1.5">
+                    <div class="flex justify-between text-xs font-extrabold text-rose-900">
+                      <span>야단침 (단호한 조언)</span><span id="tone-scold-label">20%</span>
+                    </div>
+                    <input type="range" id="tone-scold" min="0" max="100" step="5" value="20" oninput="onToneSliderChange('scold')" class="w-full accent-rose-700" />
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 반영 메모 (선택 · 예: 영어 단어 밀림 지적, 수학 꾸준히 잘함)" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm" />
+                  <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shrink-0">
+                    비율대로 AI 피드백 자동 생성
+                  </button>
+                </div>
+              </div>
+
+              <textarea id="teacher-fb-input" rows="4" maxlength="800" placeholder="위 버튼으로 AI 피드백을 자동 생성하거나 직접 입력하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs text-slate-600">전송된 피드백은 학생 화면 상단의 <strong>[선생님 점검 및 피드백]</strong> 박스에 바로 표시됩니다.</span>
+                <button type="button" onclick="saveTeacherFeedback()" class="px-5 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-extrabold">
+                  확인 저장 및 학생에게 전송
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- 선택 학생 상세 점검 및 AI 맞춤 피드백 -->
-        <div id="teacher-detail-panel" class="hidden bg-white border-2 border-slate-900 rounded-xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-            <h3 id="teacher-detail-title" class="text-base sm:text-lg font-extrabold text-slate-900">-</h3>
-            <button type="button" onclick="document.getElementById('teacher-detail-panel').classList.add('hidden')" class="px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">닫기</button>
+        <!-- [교사 탭 2] 학생 명단 등록 및 별명 자동 생성 -->
+        <div id="tview-roster" class="hidden space-y-4">
+          <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
+            <div class="border-b border-slate-200 pb-2.5">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학생 등록 (별명 자동 생성)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">교사가 등록한 학생은 학번·이름으로 로그인하여 자동 배정된 별명으로 학습 랭킹에 참여합니다.</p>
+            </div>
+
+            <!-- 개별 1명 등록 -->
+            <form onsubmit="handleAddSingleRoster(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input type="text" id="roster-id" required maxlength="20" placeholder="학번 (예: 20301)" class="sm:col-span-3 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+              <input type="text" id="roster-name" required maxlength="20" placeholder="이름 (예: 김민수)" class="sm:col-span-3 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+              <input type="text" id="roster-class" maxlength="20" placeholder="학년·반 (선택)" class="sm:col-span-2 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm" />
+              <input type="text" id="roster-nick" maxlength="30" placeholder="별명 (비우면 자동생성)" class="sm:col-span-2 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm" />
+              <button type="submit" class="sm:col-span-2 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">등록</button>
+            </form>
+
+            <!-- 여러 명 일괄 등록 -->
+            <div class="bg-slate-50 border border-slate-300 rounded-xl p-3.5 space-y-2">
+              <label for="roster-bulk-input" class="block text-xs font-extrabold text-slate-800">학급 명단 일괄 붙여넣기 (한 줄에 <code>학번 이름</code> 또는 <code>학번,이름,반</code> — 별명 자동 생성)</label>
+              <textarea id="roster-bulk-input" rows="3" placeholder="20301 김민수&#10;20302 이서연&#10;20303 박지훈" class="w-full px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-sm"></textarea>
+              <div class="flex justify-end">
+                <button type="button" onclick="handleBulkRosterAdd()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold">명단 일괄 등록</button>
+              </div>
+            </div>
+
+            <!-- 등록된 명단 표 -->
+            <div class="overflow-x-auto border border-slate-300 rounded-lg">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-900 text-white text-xs">
+                  <tr>
+                    <th class="px-3 py-2.5">학번</th>
+                    <th class="px-3 py-2.5">이름</th>
+                    <th class="px-3 py-2.5">학년·반</th>
+                    <th class="px-3 py-2.5">자동 생성 별명</th>
+                    <th class="px-3 py-2.5 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-roster-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
           </div>
-          <div id="teacher-detail-content" class="space-y-3 text-sm"></div>
-          <div class="pt-3 border-t border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="teacher-fb-input" class="text-sm font-extrabold text-slate-900">담당 교사 피드백 (학생 화면 상단에 표시)</label>
-              <span id="teacher-ai-status" class="text-xs font-semibold text-blue-800"></span>
+        </div>
+
+        <!-- [교사 탭 3] 별명 학습 랭킹 (교사는 실명 함께 확인 가능) -->
+        <div id="tview-ranking" class="hidden space-y-4">
+          <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학급 학습 랭킹 (교사용 · 별명/실명 대조)</h3>
+                <p class="text-xs text-slate-600">학생 화면에는 별명만 공개되며, 교사 점검 화면에서는 실명과 함께 확인할 수 있습니다.</p>
+              </div>
+              <button type="button" onclick="refreshTeacherAll()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">새로고침</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <select id="teacher-ai-style" class="sm:col-span-4 px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold">
-                <option value="coaching">구체적 학습 코칭형</option>
-                <option value="encourage">따뜻한 격려·동기부여형</option>
-                <option value="concise">간결한 핵심 요약형</option>
-              </select>
-              <input type="text" id="teacher-ai-note" maxlength="200" placeholder="추가 강조 메모 (선택)" class="sm:col-span-5 px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm" />
-              <button type="button" id="btn-ai-feedback" onclick="generateAiFeedback()" class="sm:col-span-3 py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">AI 맞춤 피드백 작성</button>
-            </div>
-            <textarea id="teacher-fb-input" rows="4" maxlength="800" placeholder="직접 입력하거나 [AI 맞춤 피드백 작성] 버튼을 눌러 초안을 자동 생성하세요." class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm leading-relaxed focus:border-slate-900 focus:outline-none"></textarea>
-            <div class="flex justify-end">
-              <button type="button" onclick="saveTeacherFeedback()" class="px-5 py-2.5 rounded-lg bg-blue-800 hover:bg-blue-700 text-white text-sm font-extrabold">피드백 저장 및 전달</button>
-            </div>
+            <div id="teacher-ranking-list" class="space-y-2"></div>
           </div>
         </div>
       </div>
@@ -486,18 +607,18 @@
   <!-- A4 인쇄 전용 영역 -->
   <div id="print-report-root" class="hidden"></div>
 
-  <!-- 모달 1: 기본정보 및 방학 기간 -->
+  <!-- 모달 1: 학생 로그인(기본정보) 및 방학 기간 -->
   <div id="modal-profile" class="modal-overlay hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-slate-800 rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
-        <h3 class="text-lg font-extrabold">기본 정보 · 방학 기간</h3>
+        <h3 class="text-lg font-extrabold">학생 로그인 · 방학 기간</h3>
         <button type="button" onclick="closeModal('modal-profile')" class="px-2.5 py-1 rounded bg-slate-100 text-sm font-bold">닫기</button>
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="prof-student-id" class="block text-sm font-bold mb-1">학번 *</label>
-            <input type="text" id="prof-student-id" required maxlength="20" placeholder="예: 20315" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 font-semibold" />
+            <input type="text" id="prof-student-id" required maxlength="20" placeholder="예: 20301" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 font-semibold" />
           </div>
           <div>
             <label for="prof-student-name" class="block text-sm font-bold mb-1">이름 *</label>
@@ -518,9 +639,12 @@
             <input type="date" id="prof-end-date" required class="w-full px-2.5 py-2.5 rounded-lg border-2 border-slate-300 font-semibold" />
           </div>
         </div>
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+          선생님이 학생 명단을 등록한 경우, 등록된 학번·이름으로 로그인하면 자동 생성된 별명과 선생님 피드백이 바로 연동됩니다.
+        </p>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-slate-900 text-white font-extrabold text-sm">저장</button>
+          <button type="submit" id="btn-save-profile" class="px-5 py-2 rounded-lg bg-slate-900 text-white font-extrabold text-sm">확인 및 저장</button>
         </div>
       </form>
       <div class="border-t border-slate-200 pt-3">
@@ -557,14 +681,12 @@
         <h3 class="text-lg font-extrabold">공부 루틴 일괄 등록</h3>
         <button type="button" onclick="closeModal('modal-routine')" class="px-2.5 py-1 rounded bg-slate-100 text-sm font-bold">닫기</button>
       </div>
-
       <div class="grid grid-cols-2 gap-1.5">
         <button type="button" onclick="applyRoutinePreset('수학', '확률과통계 예습 · 개념 정리 및 15문항', 60, [1,3,5])" class="px-2.5 py-2 text-xs font-bold bg-slate-50 hover:bg-slate-200 border border-slate-300 rounded-lg text-left">확률과통계 예습 (월·수·금)</button>
         <button type="button" onclick="applyRoutinePreset('수학', '미적분2 예습 · 핵심 개념 및 유형 15문항', 70, [2,4,6])" class="px-2.5 py-2 text-xs font-bold bg-slate-50 hover:bg-slate-200 border border-slate-300 rounded-lg text-left">미적분2 예습 (화·목·토)</button>
         <button type="button" onclick="applyRoutinePreset('국어', '국어 예습 · 기출 2지문 정독 및 분석', 50, [1,2,3,4,5])" class="px-2.5 py-2 text-xs font-bold bg-slate-50 hover:bg-slate-200 border border-slate-300 rounded-lg text-left">국어 예습 (평일)</button>
         <button type="button" onclick="applyRoutinePreset('영어', '영어 예습 · 구문 독해 3지문 및 어휘', 50, [1,2,3,4,5])" class="px-2.5 py-2 text-xs font-bold bg-slate-50 hover:bg-slate-200 border border-slate-300 rounded-lg text-left">영어 예습 (평일)</button>
       </div>
-
       <form onsubmit="handleBatchRoutine(event)" class="space-y-3">
         <select id="routine-subject" required class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 bg-white font-bold"></select>
         <input type="text" id="routine-title" required maxlength="140" placeholder="교재명 / 단원 / 분량" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300" />
@@ -594,7 +716,7 @@
         <button type="button" onclick="closeModal('modal-subjects')" class="px-2.5 py-1 rounded bg-slate-100 text-sm font-bold">닫기</button>
       </div>
       <form onsubmit="handleAddSubject(event)" class="flex gap-2">
-        <input type="text" id="new-subject-input" required maxlength="30" placeholder="새 과목명 (예: 미적분2 예습, 물리학)" class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+        <input type="text" id="new-subject-input" required maxlength="30" placeholder="새 과목명 (예: 미적분2 예습)" class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
         <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold">추가</button>
       </form>
       <div id="subjects-manage-list" class="space-y-2"></div>
@@ -641,9 +763,10 @@
     const PROFILES_INDEX_KEY = 'vsp_v1_profiles';
     const ACTIVE_PROFILE_KEY = 'vsp_v1_active_key';
     const CONN_SETTINGS_KEY = 'vsp_v1_conn';
+    const LOCAL_ROSTER_KEY = 'vsp_v1_local_roster';
 
     const DEFAULT_SUBJECTS = ['국어', '영어', '수학', '탐구', '수능대비'];
-    const DEFAULT_WEEKLY_WEIGHTS = { 1: 18, 2: 18, 3: 18, 4: 18, 5: 16, 6: 12, 0: 0 }; // 월~토 100%, 일 0% (밀린 공부)
+    const DEFAULT_WEEKLY_WEIGHTS = { 1: 18, 2: 18, 3: 18, 4: 18, 5: 16, 6: 12, 0: 0 };
 
     const SUBJECT_PRESETS = [
       { subject: '수학', title: '확률과통계 예습 · 개념 정리 및 기본 예제 15문항', minutes: 60 },
@@ -652,20 +775,58 @@
       { subject: '영어', title: '영어 예습 · 필수 어휘 40개 및 구문 독해 3지문', minutes: 50 }
     ];
 
+    // 일주일 단위로 바뀌는 멘탈 강화 명언 12선
+    const WEEKLY_QUOTES = [
+      '대충 산 자는 반드시 대가를 치르게 되어 있다. 오늘의 성실함이 내일의 실력을 결정한다.',
+      '노력하는 자에게 결과가 따른다. 요행을 바라는 순간 실력은 그 자리에 멈춘다.',
+      '지금 미루는 한 페이지가 시험 전날 가장 무거운 후회로 돌아온다.',
+      '하기 싫을 때 책상에 앉는 10분이 상위권과 평범함을 가르는 경계선이다.',
+      '계획은 누구나 세우지만, 결과는 끝까지 체크표를 채운 사람에게만 주어진다.',
+      '실력은 기분이 좋을 때가 아니라, 컨디션이 나쁜 날 버텨낸 만큼 쌓인다.',
+      '남들이 쉴 때 묵묵히 채운 방학 4주가 새 학기 1년의 자신감을 만든다.',
+      '핑계를 찾는 시간이면 문제 세 개를 더 풀 수 있다. 변명보다 실천이 답이다.',
+      '완벽한 계획보다 중요한 것은, 오늘 정한 분량을 끝까지 밀어붙이는 실행력이다.',
+      '오늘 흘린 땀과 집중의 시간은 결코 너를 배신하지 않는다.',
+      '어제의 나와 싸워 이기는 습관이 쌓이면, 어떤 시험 앞에서도 흔들리지 않는다.',
+      '쉬운 길은 당장 편하지만, 끝까지 걸어낸 힘든 길만이 진짜 실력을 남긴다.'
+    ];
+
+    const NICK_ADJ = ['꾸준한', '단단한', '묵묵한', '집중하는', '성실한', '불굴의', '치열한', '도전하는', '새벽형', '완주하는', '정직한', '탄탄한', '빛나는', '흔들림없는', '부지런한', '성장하는', '결단력있는', '집념의'];
+    const NICK_NOUN = ['탐구자', '정복자', '수험생', '마라토너', '개척자', '전략가', '독서가', '풀이왕', '해결사', '등반가', '항해사', '기록자', '도전자', '실천가', '우승자', '설계자', '장인', '선두주자'];
+
     const INCOMPLETE_REASONS = ['시간 부족', '난이도 높음', '컨디션 난조', '계획 과다', '집중력 저하'];
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 월 화 수 목 금 토 일
+    const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
     let appData = null;
     let activeStorageKey = '';
     let selectedDate = '';
     let appMode = 'student';
     let studentTab = 'daily';
+    let teacherTab = 'inspect';
     let selectedRoutineDays = new Set([1, 3, 5]);
-    let activePlanType = 'book'; // 'book' | 'lecture' | 'vocab'
+    let activePlanType = 'book';
+    let publicRanking = [];
 
     const connState = { mode: 'local', gasUrl: '' };
-    const teacherState = { pinHash: '', loggedIn: false, localPreview: false, students: [], selectedStudent: null };
+    const teacherState = { pinHash: '', loggedIn: false, localPreview: false, students: [], roster: [], selectedStudent: null };
+
+    // ==================== 상태(5단계: 0/25/50/75/100%) 헬퍼 ====================
+    function getStatusWeight(status) {
+      if (status === 'done') return 1;
+      if (status === 'p75') return 0.75;
+      if (status === 'p50' || status === 'partial') return 0.5;
+      if (status === 'p25') return 0.25;
+      return 0;
+    }
+
+    function getStatusLabel(status) {
+      if (status === 'done') return '완료(100%)';
+      if (status === 'p75') return '75%';
+      if (status === 'p50' || status === 'partial') return '50%';
+      if (status === 'p25') return '25%';
+      return '미완료';
+    }
 
     // ==================== 날짜·공통 유틸 ====================
     function pad2(n) { return String(n).padStart(2, '0'); }
@@ -678,6 +839,9 @@
     function addDays(dateStr, offset) { const d = parseDateStr(dateStr); d.setDate(d.getDate() + offset); return formatDateStr(d); }
     function getTodayStr() { return formatDateStr(new Date()); }
     function getDayOfWeek(dateStr) { return parseDateStr(dateStr).getDay(); }
+    function diffDays(startStr, endStr) {
+      return Math.floor((parseDateStr(endStr) - parseDateStr(startStr)) / 86400000);
+    }
     function getDatesInRange(startStr, endStr) {
       const out = [];
       if (!startStr || !endStr || startStr > endStr) return out;
@@ -702,6 +866,13 @@
     function sanitizeKeyPart(str) { return String(str || '').trim().replace(/\s+/g, '_').replace(/[^0-9a-zA-Z가-힣_-]/g, ''); }
     function makeProfileKey(id, name) { return `${STORAGE_PREFIX}${sanitizeKeyPart(id) || 'guest'}::${sanitizeKeyPart(name) || 'student'}`; }
     function genId(prefix = 'it') { return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`; }
+    function generateLocalNickname(usedSet) {
+      for (let t = 0; t < 50; t += 1) {
+        const c = `${NICK_ADJ[Math.floor(Math.random() * NICK_ADJ.length)]} ${NICK_NOUN[Math.floor(Math.random() * NICK_NOUN.length)]}${t >= 20 ? Math.floor(Math.random() * 90 + 10) : ''}`;
+        if (!usedSet.has(c)) { usedSet.add(c); return c; }
+      }
+      return '성실한 도전자' + Math.floor(Math.random() * 900 + 100);
+    }
 
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
@@ -723,19 +894,30 @@
       setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 250); }, 3200);
     }
 
+    // ==================== 주간 명언 계산 (7일 단위 자동 전환) ====================
+    function getWeeklyMentalQuote() {
+      const base = (appData && appData.profile && appData.profile.startDate) || getTodayStr();
+      const ref = selectedDate || getTodayStr();
+      const diff = diffDays(base, ref);
+      const weekNum = diff >= 0 ? Math.floor(diff / 7) + 1 : 1;
+      const quoteIdx = (weekNum - 1) % WEEKLY_QUOTES.length;
+      return { weekNum, quote: WEEKLY_QUOTES[quoteIdx] };
+    }
+
     // ==================== 데이터 저장/로드 ====================
-    function createEmptyData(studentId = '', studentName = '', className = '', startDate = '', endDate = '') {
+    function createEmptyData(studentId = '', studentName = '', className = '', startDate = '', endDate = '', nickname = '') {
       const sDate = startDate || getTodayStr();
       const eDate = endDate || addDays(sDate, 29);
       return {
-        version: 2,
-        profile: { studentId: studentId.trim(), studentName: studentName.trim(), className: className.trim(), startDate: sDate, endDate: eDate },
+        version: 3,
+        profile: { studentId: studentId.trim(), studentName: studentName.trim(), className: className.trim(), nickname: nickname.trim(), startDate: sDate, endDate: eDate },
         goals: ['방학 예습 계획 80% 이상 달성하기', '교재·인강 진도 계획표 완주하기', '일요일에 주중 밀린 공부 정리하기'],
         rules: '오전 9시 착석 · 일요일은 밀린 공부 해치우기',
         subjects: [...DEFAULT_SUBJECTS],
         weeklyWeights: { ...DEFAULT_WEEKLY_WEIGHTS },
         studyPlans: [],
         days: {},
+        teacherChecked: false,
         teacherFeedback: { text: '', updatedAt: '' },
         lastSubmittedAt: '',
         updatedAt: new Date().toISOString()
@@ -743,18 +925,30 @@
     }
 
     function ensureDataIntegrity(parsed) {
+      if (!parsed.profile) parsed.profile = createEmptyData().profile;
+      if (typeof parsed.profile.nickname !== 'string') parsed.profile.nickname = '';
       if (!Array.isArray(parsed.subjects) || !parsed.subjects.length) parsed.subjects = [...DEFAULT_SUBJECTS];
       if (!Array.isArray(parsed.goals)) parsed.goals = ['', '', ''];
       if (!parsed.weeklyWeights || typeof parsed.weeklyWeights !== 'object') parsed.weeklyWeights = { ...DEFAULT_WEEKLY_WEIGHTS };
       if (!Array.isArray(parsed.studyPlans)) parsed.studyPlans = [];
       if (!parsed.days || typeof parsed.days !== 'object') parsed.days = {};
       if (!parsed.teacherFeedback) parsed.teacherFeedback = { text: '', updatedAt: '' };
+      if (typeof parsed.teacherChecked !== 'boolean') parsed.teacherChecked = false;
       return parsed;
     }
 
     function getSavedProfilesIndex() {
       try { const p = JSON.parse(localStorage.getItem(PROFILES_INDEX_KEY) || '[]'); return Array.isArray(p) ? p : []; }
       catch { return []; }
+    }
+
+    function getLocalRoster() {
+      try { const r = JSON.parse(localStorage.getItem(LOCAL_ROSTER_KEY) || '[]'); return Array.isArray(r) ? r : []; }
+      catch { return []; }
+    }
+
+    function saveLocalRoster(list) {
+      localStorage.setItem(LOCAL_ROSTER_KEY, JSON.stringify(list));
     }
 
     function saveData() {
@@ -764,8 +958,8 @@
       localStorage.setItem(ACTIVE_PROFILE_KEY, activeStorageKey);
       if (appData.profile.studentId || appData.profile.studentName) {
         const list = getSavedProfilesIndex().filter((p) => p.key !== activeStorageKey);
-        list.unshift({ key: activeStorageKey, studentId: appData.profile.studentId, studentName: appData.profile.studentName, className: appData.profile.className || '', updatedAt: appData.updatedAt });
-        localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(list.slice(0, 30)));
+        list.unshift({ key: activeStorageKey, studentId: appData.profile.studentId, studentName: appData.profile.studentName, className: appData.profile.className || '', nickname: appData.profile.nickname || '', updatedAt: appData.updatedAt });
+        localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(list.slice(0, 40)));
       }
     }
 
@@ -783,15 +977,13 @@
       return appData.days[dateStr];
     }
 
-    // ==================== 요일별 학습량 비중(총 100%, 일요일 50% 미만) ====================
+    // ==================== 요일별 비중(100%, 일요일 50% 미만) ====================
     function getWeightStats() {
       const w = appData.weeklyWeights || DEFAULT_WEEKLY_WEIGHTS;
       let sum = 0;
       for (const dow of WEEK_ORDER) sum += Math.max(0, Number(w[dow]) || 0);
       const sun = Math.max(0, Number(w[0]) || 0);
-      const sunValid = sun < 50;
-      const sumValid = sum === 100;
-      return { sum, sun, sunValid, sumValid, valid: sunValid && sumValid };
+      return { sum, sun, sunValid: sun < 50, sumValid: sum === 100, valid: sun < 50 && sum === 100 };
     }
 
     function renderWeeklyWeightsUI() {
@@ -803,7 +995,7 @@
         return `
           <div class="rounded-xl border-2 p-2.5 text-center ${isSun ? 'bg-amber-50 border-amber-500' : 'bg-slate-50 border-slate-300'}">
             <div class="text-xs font-extrabold ${isSun ? 'text-amber-900' : dow === 6 ? 'text-blue-800' : 'text-slate-800'}">
-              ${DAY_NAMES[dow]}요일${isSun ? ' (50% 미만)' : ''}
+              ${DAY_NAMES[dow]}요일${isSun ? ' (<50%)' : ''}
             </div>
             <div class="mt-1.5 flex items-center justify-center gap-1">
               <input type="number" min="0" max="${isSun ? 49 : 100}" value="${val}" oninput="handleWeightInput(${dow}, this.value)" class="w-16 px-2 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-center text-sm font-extrabold" aria-label="${DAY_NAMES[dow]}요일 비중" />
@@ -820,10 +1012,8 @@
       let n = Math.max(0, Math.round(Number(rawVal) || 0));
       if (dow === 0 && n >= 50) {
         n = 49;
-        showToast('일요일은 밀린 공부 해치우기를 위해 50% 미만(최대 49%)으로 제한됩니다.', 'warn');
-      } else if (n > 100) {
-        n = 100;
-      }
+        showToast('일요일은 밀린 공부 해치우기를 위해 50% 미만(최대 49%)만 설정 가능합니다.', 'warn');
+      } else if (n > 100) { n = 100; }
       appData.weeklyWeights[dow] = n;
       saveData();
       if (dow === 0 && Number(rawVal) >= 50) renderWeeklyWeightsUI();
@@ -831,26 +1021,19 @@
     }
 
     function applyWeightPreset(kind) {
-      if (kind === 'weekday') {
-        appData.weeklyWeights = { 1: 18, 2: 18, 3: 18, 4: 18, 5: 16, 6: 12, 0: 0 };
-      } else {
-        appData.weeklyWeights = { 1: 16, 2: 16, 3: 16, 4: 16, 5: 16, 6: 15, 0: 5 };
-      }
-      saveData();
-      renderWeeklyWeightsUI();
+      appData.weeklyWeights = kind === 'weekday'
+        ? { 1: 18, 2: 18, 3: 18, 4: 18, 5: 16, 6: 12, 0: 0 }
+        : { 1: 16, 2: 16, 3: 16, 4: 16, 5: 16, 6: 15, 0: 5 };
+      saveData(); renderWeeklyWeightsUI();
       showToast('요일별 학습량 비중을 적용했습니다.', 'success');
     }
 
     function normalizeWeightsTo100() {
       const w = appData.weeklyWeights;
-      // 일요일은 49% 이하 보장
       w[0] = Math.min(49, Math.max(0, Math.round(Number(w[0]) || 0)));
       let total = 0;
       for (const d of WEEK_ORDER) total += Math.max(0, Number(w[d]) || 0);
-      if (total === 0) {
-        applyWeightPreset('weekday');
-        return;
-      }
+      if (total === 0) { applyWeightPreset('weekday'); return; }
       const exact = {};
       let floorSum = 0;
       for (const d of WEEK_ORDER) {
@@ -859,28 +1042,20 @@
         floorSum += w[d];
       }
       let rem = 100 - floorSum;
-      const byRem = [...WEEK_ORDER].sort((a, b) => (exact[b] - w[b]) - (exact[a] - w[a]));
-      for (const d of byRem) {
+      for (const d of [...WEEK_ORDER].sort((a, b) => (exact[b] - w[b]) - (exact[a] - w[a]))) {
         if (rem <= 0) break;
         if (d === 0 && w[0] >= 49) continue;
-        w[d] += 1;
-        rem -= 1;
+        w[d] += 1; rem -= 1;
       }
-      if (w[0] >= 50) {
-        const diff = w[0] - 49;
-        w[0] = 49;
-        w[1] += diff;
-      }
-      saveData();
-      renderWeeklyWeightsUI();
-      showToast('요일별 학습량 합계를 정확히 100%로 맞췄습니다.', 'success');
+      if (w[0] >= 50) { const diff = w[0] - 49; w[0] = 49; w[1] += diff; }
+      saveData(); renderWeeklyWeightsUI();
+      showToast('요일별 학습량 합계를 100%로 맞췄습니다.', 'success');
     }
 
     function updateWeightBadgesAndPreview() {
       const st = getWeightStats();
       const badge = document.getElementById('weight-sum-badge');
       const errEl = document.getElementById('weight-error-msg');
-
       if (st.valid) {
         badge.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-500';
         badge.textContent = `합계 ${st.sum}% (적합)`;
@@ -889,8 +1064,8 @@
         badge.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-rose-100 text-rose-900 border border-rose-500';
         badge.textContent = `합계 ${st.sum}% (100% 필요)`;
         const msgs = [];
-        if (!st.sunValid) msgs.push('일요일은 50% 미만(0~49%)으로 설정해야 합니다.');
-        if (!st.sumValid) msgs.push(`현재 합계가 ${st.sum}%입니다. 합계를 100%로 맞추거나 [자동 100% 맞춤] 버튼을 눌러주세요.`);
+        if (!st.sunValid) msgs.push('일요일은 50% 미만으로 설정해야 합니다.');
+        if (!st.sumValid) msgs.push(`합계가 ${st.sum}%입니다. [자동 100% 맞춤]을 눌러주세요.`);
         errEl.textContent = msgs.join(' ');
         errEl.classList.remove('hidden');
       }
@@ -898,44 +1073,31 @@
     }
 
     // ==================== 과목별 교재 / 인강 / 영어 단어 자동 배분 ====================
-    function isEnglishSubject(subjectName) {
-      return String(subjectName || '').includes('영어');
-    }
-
+    function isEnglishSubject(sub) { return String(sub || '').includes('영어'); }
     function onPlanSubjectChange() {
-      const sub = document.getElementById('plan-subject').value;
-      const allowVocab = isEnglishSubject(sub);
+      const allowVocab = isEnglishSubject(document.getElementById('plan-subject').value);
       if (!allowVocab && activePlanType === 'vocab') activePlanType = 'book';
       renderPlanTypeButtons(allowVocab);
       renderPlanTypeFields();
       updatePlanPreview();
     }
-
     function selectPlanType(type) {
       activePlanType = type;
-      const sub = document.getElementById('plan-subject').value;
-      renderPlanTypeButtons(isEnglishSubject(sub));
+      renderPlanTypeButtons(isEnglishSubject(document.getElementById('plan-subject').value));
       renderPlanTypeFields();
       updatePlanPreview();
     }
-
     function renderPlanTypeButtons(allowVocab) {
       const wrap = document.getElementById('plan-type-buttons');
-      const types = [
-        { id: 'book', label: '교재 활용 (페이지)' },
-        { id: 'lecture', label: '인강 활용 (강 수)' }
-      ];
+      const types = [{ id: 'book', label: '교재 활용 (페이지)' }, { id: 'lecture', label: '인강 활용 (강 수)' }];
       if (allowVocab) types.push({ id: 'vocab', label: '단어 학습 (영어)' });
       wrap.className = allowVocab ? 'grid grid-cols-3 gap-1.5' : 'grid grid-cols-2 gap-1.5';
       wrap.innerHTML = types.map((t) => `
         <button type="button" onclick="selectPlanType('${t.id}')" class="py-2.5 px-2 rounded-lg border-2 text-xs sm:text-sm font-extrabold transition ${
-          activePlanType === t.id
-            ? 'bg-slate-900 text-white border-slate-900'
-            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+          activePlanType === t.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
         }">${t.label}</button>
       `).join('');
     }
-
     function renderPlanTypeFields() {
       document.getElementById('plan-fields-book').classList.toggle('hidden', activePlanType !== 'book');
       document.getElementById('plan-fields-lecture').classList.toggle('hidden', activePlanType !== 'lecture');
@@ -943,23 +1105,18 @@
     }
 
     function computeDailyAllocation(dates, weights, totalUnits) {
-      // 해밀턴(최대 잔여) 배분: 요일별 비중에 비례해 정수 단위로 오차 없이 100% 분배
       const dayWeights = dates.map((d) => Math.max(0, Number(weights[getDayOfWeek(d)]) || 0));
       const totalW = dayWeights.reduce((a, b) => a + b, 0);
       if (totalW <= 0 || totalUnits <= 0) return [];
-
       const exact = dayWeights.map((w) => (totalUnits * w) / totalW);
       const alloc = exact.map((e) => Math.floor(e));
       let rem = totalUnits - alloc.reduce((a, b) => a + b, 0);
-
       const indices = dates.map((_, i) => i).filter((i) => dayWeights[i] > 0);
       indices.sort((a, b) => {
         const diff = (exact[b] - alloc[b]) - (exact[a] - alloc[a]);
         return Math.abs(diff) > 1e-9 ? diff : a - b;
       });
-      for (let k = 0; k < rem && k < indices.length; k += 1) {
-        alloc[indices[k]] += 1;
-      }
+      for (let k = 0; k < rem && k < indices.length; k += 1) alloc[indices[k]] += 1;
       return dates.map((date, i) => ({ date, units: alloc[i] })).filter((x) => x.units > 0);
     }
 
@@ -968,133 +1125,74 @@
       const startDate = document.getElementById('plan-start-date').value;
       const endDate = document.getElementById('plan-end-date').value;
       const minutes = Math.max(5, Math.min(360, Number(document.getElementById('plan-minutes').value) || 50));
-
       if (activePlanType === 'book') {
         const name = document.getElementById('book-name').value.trim();
         const startNum = Math.max(1, Math.round(Number(document.getElementById('book-start').value) || 1));
         const endNum = Math.max(1, Math.round(Number(document.getElementById('book-end').value) || 1));
-        const totalUnits = endNum >= startNum ? (endNum - startNum + 1) : 0;
-        return { subject, type: 'book', name, startNum, endNum, totalUnits, unitLabel: '쪽', startDate, endDate, minutes };
+        return { subject, type: 'book', name, startNum, endNum, totalUnits: endNum >= startNum ? (endNum - startNum + 1) : 0, unitLabel: '쪽', startDate, endDate, minutes };
       }
       if (activePlanType === 'lecture') {
         const name = document.getElementById('lec-name').value.trim();
         const startNum = Math.max(1, Math.round(Number(document.getElementById('lec-start').value) || 1));
         const endNum = Math.max(1, Math.round(Number(document.getElementById('lec-end').value) || 1));
-        const totalUnits = endNum >= startNum ? (endNum - startNum + 1) : 0;
-        return { subject, type: 'lecture', name, startNum, endNum, totalUnits, unitLabel: '강', startDate, endDate, minutes };
+        return { subject, type: 'lecture', name, startNum, endNum, totalUnits: endNum >= startNum ? (endNum - startNum + 1) : 0, unitLabel: '강', startDate, endDate, minutes };
       }
       const name = document.getElementById('vocab-name').value.trim();
       const totalUnits = Math.max(1, Math.round(Number(document.getElementById('vocab-total').value) || 0));
       const startNum = Math.max(1, Math.round(Number(document.getElementById('vocab-start').value) || 1));
-      const endNum = startNum + totalUnits - 1;
-      return { subject, type: 'vocab', name, startNum, endNum, totalUnits, unitLabel: '단어', startDate, endDate, minutes };
+      return { subject, type: 'vocab', name, startNum, endNum: startNum + totalUnits - 1, totalUnits, unitLabel: '단어', startDate, endDate, minutes };
     }
 
     function updatePlanPreview() {
       const box = document.getElementById('plan-preview-box');
       if (!box) return;
-      const ws = getWeightStats();
-      if (!ws.valid) {
-        box.textContent = '먼저 위 요일별 학습량 합계를 100%(일요일 50% 미만)로 맞춰 주세요.';
-        return;
-      }
+      if (!getWeightStats().valid) { box.textContent = '위 요일별 학습량 합계를 100%(일요일 50% 미만)로 먼저 맞춰 주세요.'; return; }
       const form = readCurrentPlanForm();
       const dates = getDatesInRange(form.startDate, form.endDate);
-      if (!dates.length || form.totalUnits <= 0) {
-        box.textContent = '올바른 시작/완료 범위와 기간을 입력해 주세요.';
-        return;
-      }
+      if (!dates.length || form.totalUnits <= 0) { box.textContent = '올바른 범위와 기간을 입력해 주세요.'; return; }
       const alloc = computeDailyAllocation(dates, appData.weeklyWeights, form.totalUnits);
-      if (!alloc.length) {
-        box.textContent = '선택한 기간에 학습 비중이 0%보다 큰 요일이 없습니다.';
-        return;
-      }
+      if (!alloc.length) { box.textContent = '학습 비중이 0%보다 큰 날짜가 없습니다.'; return; }
       const avg = (form.totalUnits / alloc.length).toFixed(1);
-      const minU = Math.min(...alloc.map((a) => a.units));
-      const maxU = Math.max(...alloc.map((a) => a.units));
-      const typeName = form.type === 'book' ? '교재' : form.type === 'lecture' ? '인강' : '영어 단어';
-      box.textContent = `[${form.subject} · ${typeName}] 총 ${form.totalUnits}${form.unitLabel} → 학습일 ${alloc.length}일에 자동 배분 (하루 평균 ${avg}${form.unitLabel} · 최소 ${minU}~최대 ${maxU}${form.unitLabel}, 일요일 비중 ${appData.weeklyWeights[0]}%)`;
+      const minU = Math.min(...alloc.map((a) => a.units)), maxU = Math.max(...alloc.map((a) => a.units));
+      const tName = form.type === 'book' ? '교재' : form.type === 'lecture' ? '인강' : '영어 단어';
+      box.textContent = `[${form.subject} · ${tName}] 총 ${form.totalUnits}${form.unitLabel} → ${alloc.length}일에 자동 배분 (일평균 ${avg}${form.unitLabel} · ${minU}~${maxU}${form.unitLabel}, 일요일 ${appData.weeklyWeights[0]}%)`;
     }
 
     function formatAllocatedItemTitle(plan, fromNum, toNum, count) {
-      if (plan.type === 'book') {
-        const range = fromNum === toNum ? `p.${fromNum}` : `p.${fromNum}~${toNum}`;
-        return `[교재] ${plan.name} ${range} (${count}쪽)`;
-      }
-      if (plan.type === 'lecture') {
-        const range = fromNum === toNum ? `${fromNum}강` : `${fromNum}~${toNum}강`;
-        return `[인강] ${plan.name} ${range} (${count}강)`;
-      }
+      if (plan.type === 'book') return `[교재] ${plan.name} ${fromNum === toNum ? 'p.' + fromNum : 'p.' + fromNum + '~' + toNum} (${count}쪽)`;
+      if (plan.type === 'lecture') return `[인강] ${plan.name} ${fromNum === toNum ? fromNum + '강' : fromNum + '~' + toNum + '강'} (${count}강)`;
       return `[단어] ${plan.name} ${fromNum}~${toNum}번 (${count}단어)`;
     }
 
     function handleGenerateResourcePlan(e) {
       e.preventDefault();
-      const ws = getWeightStats();
-      if (!ws.valid) {
-        showToast('요일별 학습량 합계를 100%(일요일 50% 미만)로 먼저 맞춰 주세요.', 'warn');
-        return;
-      }
+      if (!getWeightStats().valid) { showToast('요일별 학습량 합계를 100%(일요일 50% 미만)로 맞춰 주세요.', 'warn'); return; }
       const form = readCurrentPlanForm();
-      if (!form.name) {
-        showToast(form.type === 'book' ? '교재 이름을 입력해 주세요.' : form.type === 'lecture' ? '인강 이름을 입력해 주세요.' : '단어장 이름을 입력해 주세요.', 'warn');
-        return;
-      }
-      if (form.totalUnits <= 0) {
-        showToast('완료 페이지/강의는 시작보다 크거나 같아야 합니다.', 'warn');
-        return;
-      }
+      if (!form.name) { showToast('교재/인강/단어장 이름을 입력해 주세요.', 'warn'); return; }
+      if (form.totalUnits <= 0) { showToast('완료 범위는 시작보다 크거나 같아야 합니다.', 'warn'); return; }
       const dates = getDatesInRange(form.startDate, form.endDate);
       const alloc = computeDailyAllocation(dates, appData.weeklyWeights, form.totalUnits);
-      if (!alloc.length) {
-        showToast('배분 가능한 학습 날짜가 없습니다.', 'warn');
-        return;
-      }
+      if (!alloc.length) { showToast('배분할 날짜가 없습니다.', 'warn'); return; }
 
       const planId = genId('pl');
-      const planRecord = {
-        id: planId,
-        subject: form.subject,
-        type: form.type,
-        name: form.name,
-        startNum: form.startNum,
-        endNum: form.endNum,
-        totalUnits: form.totalUnits,
-        unitLabel: form.unitLabel,
-        startDate: form.startDate,
-        endDate: form.endDate,
-        minutes: form.minutes,
-        daysCount: alloc.length
-      };
+      const planRecord = { id: planId, ...form, daysCount: alloc.length };
       appData.studyPlans.unshift(planRecord);
-
       let cursor = form.startNum;
       for (const step of alloc) {
-        const fromNum = cursor;
-        const toNum = cursor + step.units - 1;
+        const fromNum = cursor, toNum = cursor + step.units - 1;
         cursor = toNum + 1;
         ensureDayObj(step.date).items.push({
-          id: genId('it'),
-          planId,
-          resourceType: form.type,
-          subject: form.subject,
+          id: genId('it'), planId, resourceType: form.type, subject: form.subject,
           title: formatAllocatedItemTitle(planRecord, fromNum, toNum, step.units),
-          minutes: form.minutes,
-          status: 'pending',
-          reason: '',
-          carriedFrom: ''
+          minutes: form.minutes, status: 'pending', reason: '', carriedFrom: ''
         });
       }
-
-      // 방학 기간이 입력 기간보다 좁으면 자동 확장
       if (form.startDate < appData.profile.startDate) appData.profile.startDate = form.startDate;
       if (form.endDate > appData.profile.endDate) appData.profile.endDate = form.endDate;
-
       saveData();
       if (form.type === 'book') document.getElementById('book-name').value = '';
       else if (form.type === 'lecture') document.getElementById('lec-name').value = '';
       else document.getElementById('vocab-name').value = '';
-
       renderAll();
       showToast(`'${form.name}' 일별 계획 ${alloc.length}일치가 자동 생성되었습니다.`, 'success');
     }
@@ -1102,87 +1200,64 @@
     function renderRegisteredPlans() {
       const wrap = document.getElementById('registered-plans-list');
       if (!appData.studyPlans.length) {
-        wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 등록된 자동 배분 계획이 없습니다. 위에서 과목별 교재·인강·영어 단어 계획을 추가해 보세요.</p>';
+        wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 등록된 자동 배분 계획이 없습니다.</p>';
         return;
       }
-      const typeTag = { book: '교재', lecture: '인강', vocab: '단어' };
+      const tag = { book: '교재', lecture: '인강', vocab: '단어' };
       wrap.innerHTML = appData.studyPlans.map((pl) => `
         <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs sm:text-sm">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">${escapeHtml(pl.subject)}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-extrabold">${typeTag[pl.type] || '계획'}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-extrabold">${tag[pl.type] || '계획'}</span>
             <span class="font-extrabold text-slate-900">${escapeHtml(pl.name)}</span>
-            <span class="text-slate-600">(${pl.startNum}~${pl.endNum} · 총 ${pl.totalUnits}${pl.unitLabel} / ${pl.daysCount}일 배분)</span>
+            <span class="text-slate-600">(${pl.startNum}~${pl.endNum} · ${pl.totalUnits}${pl.unitLabel} / ${pl.daysCount}일)</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="reapplyPlanWithCurrentWeights('${pl.id}')" class="px-2.5 py-1 rounded bg-white hover:bg-slate-200 border border-slate-400 text-xs font-bold text-slate-800">비중 재적용</button>
-            <button type="button" onclick="deleteResourcePlan('${pl.id}')" class="px-2.5 py-1 rounded bg-white hover:bg-rose-50 border border-rose-300 text-xs font-bold text-rose-700">계획 삭제</button>
+            <button type="button" onclick="reapplyPlanWithCurrentWeights('${pl.id}')" class="px-2.5 py-1 rounded bg-white border border-slate-400 text-xs font-bold">비중 재적용</button>
+            <button type="button" onclick="deleteResourcePlan('${pl.id}')" class="px-2.5 py-1 rounded bg-white border border-rose-300 text-xs font-bold text-rose-700">삭제</button>
           </div>
         </div>
       `).join('');
     }
 
     function reapplyPlanWithCurrentWeights(planId) {
-      const ws = getWeightStats();
-      if (!ws.valid) { showToast('요일별 비중 합계를 100%(일요일 50% 미만)로 맞춘 뒤 재적용하세요.', 'warn'); return; }
+      if (!getWeightStats().valid) { showToast('요일별 비중을 100%(일요일 50% 미만)로 먼저 맞추세요.', 'warn'); return; }
       const pl = appData.studyPlans.find((x) => x.id === planId);
-      if (!pl) return;
-      if (!confirm(`'${pl.name}'의 미완료 일별 계획을 현재 요일 비중으로 다시 배분할까요?`)) return;
-
-      // 기존 미완료 항목만 제거하고 완료/부분 항목은 유지한 채 남은 기간 재계산 또는 전체 재분배
-      for (const dayObj of Object.values(appData.days)) {
-        dayObj.items = (dayObj.items || []).filter((it) => it.planId !== planId);
-      }
-      const dates = getDatesInRange(pl.startDate, pl.endDate);
-      const alloc = computeDailyAllocation(dates, appData.weeklyWeights, pl.totalUnits);
+      if (!pl || !confirm(`'${pl.name}' 계획을 현재 요일 비중으로 다시 배분할까요?`)) return;
+      for (const dayObj of Object.values(appData.days)) dayObj.items = (dayObj.items || []).filter((it) => it.planId !== planId);
+      const alloc = computeDailyAllocation(getDatesInRange(pl.startDate, pl.endDate), appData.weeklyWeights, pl.totalUnits);
       let cursor = pl.startNum;
       for (const step of alloc) {
-        const fromNum = cursor;
-        const toNum = cursor + step.units - 1;
-        cursor = toNum + 1;
-        ensureDayObj(step.date).items.push({
-          id: genId('it'),
-          planId: pl.id,
-          resourceType: pl.type,
-          subject: pl.subject,
-          title: formatAllocatedItemTitle(pl, fromNum, toNum, step.units),
-          minutes: pl.minutes,
-          status: 'pending',
-          reason: '',
-          carriedFrom: ''
-        });
+        const fromNum = cursor, toNum = cursor + step.units - 1; cursor = toNum + 1;
+        ensureDayObj(step.date).items.push({ id: genId('it'), planId: pl.id, resourceType: pl.type, subject: pl.subject, title: formatAllocatedItemTitle(pl, fromNum, toNum, step.units), minutes: pl.minutes, status: 'pending', reason: '', carriedFrom: '' });
       }
-      pl.daysCount = alloc.length;
-      saveData();
-      renderAll();
-      showToast(`'${pl.name}' 일별 계획을 새 요일 비중으로 다시 배분했습니다.`, 'success');
+      pl.daysCount = alloc.length; saveData(); renderAll();
+      showToast('새 요일 비중으로 다시 배분했습니다.', 'success');
     }
 
     function deleteResourcePlan(planId) {
       const pl = appData.studyPlans.find((x) => x.id === planId);
-      if (!pl) return;
-      if (!confirm(`'${pl.name}' 계획과 일별 자동 생성 항목을 모두 삭제할까요?`)) return;
+      if (!pl || !confirm(`'${pl.name}' 계획과 자동 생성 항목을 모두 삭제할까요?`)) return;
       appData.studyPlans = appData.studyPlans.filter((x) => x.id !== planId);
-      for (const dayObj of Object.values(appData.days)) {
-        dayObj.items = (dayObj.items || []).filter((it) => it.planId !== planId);
-      }
-      saveData();
-      renderAll();
-      showToast('등록된 계획을 삭제했습니다.', 'info');
+      for (const dayObj of Object.values(appData.days)) dayObj.items = (dayObj.items || []).filter((it) => it.planId !== planId);
+      saveData(); renderAll();
     }
 
-    // ==================== 통계 계산 ====================
+    // ==================== 통계 계산 (5단계 0/25/50/75/100% 반영) ====================
     function calcItemsStats(items) {
-      let done = 0, partial = 0, pending = 0, plannedMin = 0, earnedMin = 0;
+      let done = 0, partial = 0, pending = 0, scoreSum = 0, plannedMin = 0, earnedMin = 0;
       for (const it of items) {
         const mins = Number(it.minutes) || 0;
+        const w = getStatusWeight(it.status);
         plannedMin += mins;
-        if (it.status === 'done') { done += 1; earnedMin += mins; }
-        else if (it.status === 'partial') { partial += 1; earnedMin += mins * 0.5; }
-        else { pending += 1; }
+        earnedMin += mins * w;
+        scoreSum += w;
+        if (w >= 1) done += 1;
+        else if (w > 0) partial += 1;
+        else pending += 1;
       }
       const total = items.length;
-      const rate = total > 0 ? Math.round(((done + partial * 0.5) / total) * 100) : 0;
+      const rate = total > 0 ? Math.round((scoreSum / total) * 100) : 0;
       return { total, done, partial, pending, rate, plannedMin, earnedMin };
     }
 
@@ -1199,7 +1274,7 @@
           allItems.push(it);
           if (!subjectMap[it.subject]) subjectMap[it.subject] = [];
           subjectMap[it.subject].push(it);
-          if (it.status !== 'done' && it.reason && it.reason.trim()) {
+          if (getStatusWeight(it.status) < 1 && it.reason && it.reason.trim()) {
             const r = it.reason.trim();
             reasonMap[r] = (reasonMap[r] || 0) + 1;
           }
@@ -1218,9 +1293,8 @@
       const activeSet = new Set();
       for (const d of dates) {
         const items = (dataObj.days[d] && dataObj.days[d].items) || [];
-        if (items.some((it) => it.status === 'done' || it.status === 'partial')) {
-          activeSet.add(d);
-          running += 1;
+        if (items.some((it) => getStatusWeight(it.status) > 0)) {
+          activeSet.add(d); running += 1;
           if (running > bestStreak) bestStreak = running;
         } else { running = 0; }
       }
@@ -1245,14 +1319,13 @@
       const isStudent = mode === 'student';
       document.getElementById('screen-student').classList.toggle('hidden', !isStudent);
       document.getElementById('screen-teacher').classList.toggle('hidden', isStudent);
-      document.getElementById('btn-header-submit').classList.toggle('hidden', !isStudent);
 
       document.getElementById('mode-btn-student').className = isStudent
-        ? 'px-3.5 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
-        : 'px-3.5 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
+        ? 'px-4 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
+        : 'px-4 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
       document.getElementById('mode-btn-teacher').className = !isStudent
-        ? 'px-3.5 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
-        : 'px-3.5 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
+        ? 'px-4 py-2 rounded-md text-sm font-extrabold bg-white text-slate-900 transition'
+        : 'px-4 py-2 rounded-md text-sm font-bold text-slate-300 hover:text-white transition';
 
       if (!isStudent) {
         document.getElementById('gas-url-input').value = connState.gasUrl || '';
@@ -1269,19 +1342,34 @@
           ? 'px-4 py-2 rounded-lg text-sm sm:text-base font-extrabold bg-slate-900 text-white transition'
           : 'px-4 py-2 rounded-lg text-sm sm:text-base font-bold text-slate-700 hover:bg-slate-100 transition';
       });
-      if (tab === 'weekly') {
-        renderWeeklyWeightsUI();
-        onPlanSubjectChange();
-      }
+      if (tab === 'weekly') { renderWeeklyWeightsUI(); onPlanSubjectChange(); }
+      if (tab === 'dashboard') { refreshRanking(); }
+    }
+
+    function switchTeacherTab(tab) {
+      teacherTab = tab;
+      ['inspect', 'roster', 'ranking'].forEach((t) => {
+        document.getElementById(`tview-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`ttab-${t}`).className = t === tab
+          ? 'px-4 py-2 rounded-lg text-sm font-extrabold bg-slate-900 text-white transition'
+          : 'px-4 py-2 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
+      });
+      if (tab === 'roster') renderRosterTable();
+      if (tab === 'ranking') renderTeacherRanking();
     }
 
     // ==================== 전체 렌더링 ====================
     function renderAll() {
       const m = computeMetricsForData(appData, selectedDate);
       const p = appData.profile;
+      const qObj = getWeeklyMentalQuote();
+      document.getElementById('weekly-quote-week').textContent = `${qObj.weekNum}주차 멘탈 명언`;
+      document.getElementById('weekly-quote-text').textContent = `"${qObj.quote}"`;
+      document.getElementById('student-nickname-badge').textContent = p.nickname ? `별명: ${p.nickname}` : '별명: 로그인 후 배정';
+
       document.getElementById('header-sub').textContent = (p.studentId || p.studentName)
-        ? `${p.className ? p.className + ' · ' : ''}${p.studentId} ${p.studentName} (${p.startDate} ~ ${p.endDate})`
-        : `방학 기간: ${p.startDate} ~ ${p.endDate} · [기본정보·기간]에서 학번과 이름을 입력하세요`;
+        ? `${p.className ? p.className + ' · ' : ''}${p.studentId} ${p.studentName}${p.nickname ? ` (${p.nickname})` : ''} | ${p.startDate} ~ ${p.endDate}`
+        : `방학 기간: ${p.startDate} ~ ${p.endDate} · [학생 로그인·기간]에서 학번과 이름을 입력하세요`;
 
       const goals = (appData.goals || []).filter((g) => g && g.trim());
       document.getElementById('banner-goals-list').innerHTML = goals.length
@@ -1289,12 +1377,19 @@
         : '<li class="list-none text-slate-400">핵심 목표를 입력해 주세요.</li>';
       document.getElementById('banner-rules-text').textContent = (appData.rules || '').trim() || '나만의 공부 규칙을 입력해 주세요.';
 
-      const fbBanner = document.getElementById('teacher-feedback-banner');
-      if (appData.teacherFeedback && appData.teacherFeedback.text) {
-        fbBanner.classList.remove('hidden');
-        document.getElementById('teacher-feedback-text').textContent = appData.teacherFeedback.text;
-        document.getElementById('teacher-feedback-time').textContent = appData.teacherFeedback.updatedAt ? `(${appData.teacherFeedback.updatedAt})` : '';
-      } else { fbBanner.classList.add('hidden'); }
+      // 항상 보이는 학생용 교사 점검 및 피드백 카드 업데이트
+      const chkBadge = document.getElementById('student-checked-badge');
+      if (appData.teacherChecked) {
+        chkBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-700 text-white';
+        chkBadge.textContent = '선생님 확인 완료';
+      } else {
+        chkBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-200 text-slate-700';
+        chkBadge.textContent = '확인 대기 중';
+      }
+      document.getElementById('teacher-feedback-time').textContent = (appData.teacherFeedback && appData.teacherFeedback.updatedAt) ? `(${appData.teacherFeedback.updatedAt})` : '';
+      document.getElementById('teacher-feedback-text').textContent = (appData.teacherFeedback && appData.teacherFeedback.text)
+        ? appData.teacherFeedback.text
+        : '아직 등록된 선생님 피드백이 없습니다. 하단 [선생님께 제출하기] 후 선생님이 점검하시면 이곳에 피드백이 표시됩니다.';
 
       document.getElementById('kpi-total-rate').textContent = `${m.overall.rate}%`;
       document.getElementById('kpi-total-bar').style.width = `${m.overall.rate}%`;
@@ -1303,7 +1398,6 @@
       document.getElementById('kpi-streak').textContent = `${m.currentStreak}일`;
       document.getElementById('kpi-best-streak').textContent = `최장 ${m.bestStreak}일`;
 
-      // 과목 드롭다운 동기화
       const opts = appData.subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       ['item-subject', 'routine-subject', 'plan-subject', 'edit-item-subject'].forEach((id) => {
         const el = document.getElementById(id);
@@ -1313,8 +1407,7 @@
         if (appData.subjects.includes(prev)) el.value = prev;
       });
 
-      const pStart = document.getElementById('plan-start-date');
-      const pEnd = document.getElementById('plan-end-date');
+      const pStart = document.getElementById('plan-start-date'), pEnd = document.getElementById('plan-end-date');
       if (!pStart.value) pStart.value = p.startDate;
       if (!pEnd.value) pEnd.value = p.endDate;
 
@@ -1330,9 +1423,11 @@
       renderRegisteredPlans();
       renderWeeklyView(m.weekDates);
       renderDashboardView(m);
-      document.getElementById('backup-last-submit').textContent = appData.lastSubmittedAt
-        ? `최근 제출: ${appData.lastSubmittedAt}`
-        : '아직 Google Sheets 제출 기록이 없습니다.';
+      renderStudentRanking();
+
+      document.getElementById('bottom-submit-status').textContent = appData.lastSubmittedAt
+        ? `최근 제출 시각: ${appData.lastSubmittedAt} (재제출 시 최신 기록으로 덮어쓰기 업데이트됩니다)`
+        : '아직 Google Sheets 제출 기록이 없습니다. 계획과 점검을 기록한 뒤 제출해 주세요.';
     }
 
     function renderDailyView(dates) {
@@ -1358,10 +1453,21 @@
         return;
       }
 
+      const steps = [
+        { key: 'pending', label: '미완료', on: 'bg-rose-700 text-white border-rose-800', off: 'bg-white text-rose-800 border-rose-400 hover:bg-rose-50' },
+        { key: 'p25', label: '25%', on: 'bg-orange-600 text-white border-orange-700', off: 'bg-white text-orange-800 border-orange-400 hover:bg-orange-50' },
+        { key: 'p50', label: '50%', on: 'bg-amber-500 text-white border-amber-600', off: 'bg-white text-amber-800 border-amber-400 hover:bg-amber-50' },
+        { key: 'p75', label: '75%', on: 'bg-lime-600 text-white border-lime-700', off: 'bg-white text-lime-800 border-lime-500 hover:bg-lime-50' },
+        { key: 'done', label: '완료', on: 'bg-emerald-700 text-white border-emerald-800', off: 'bg-white text-emerald-800 border-emerald-600 hover:bg-emerald-50' }
+      ];
+
       listEl.innerHTML = dayObj.items.map((it) => {
-        const border = it.status === 'done' ? 'border-emerald-600 bg-emerald-50/40' : it.status === 'partial' ? 'border-amber-500 bg-amber-50/40' : 'border-slate-300 bg-white';
+        const normStatus = it.status === 'partial' ? 'p50' : (it.status || 'pending');
+        const w = getStatusWeight(normStatus);
+        const border = w >= 1 ? 'border-emerald-600 bg-emerald-50/40' : w > 0 ? 'border-amber-500 bg-amber-50/35' : 'border-slate-300 bg-white';
         const isCustom = it.reason && !INCOMPLETE_REASONS.includes(it.reason);
-        const reasonRow = it.status !== 'done' ? `
+
+        const reasonRow = w < 1 ? `
           <div class="mt-2.5 pt-2 border-t border-slate-200 flex flex-wrap items-center gap-1.5">
             <span class="text-xs font-bold text-slate-600">사유:</span>
             ${INCOMPLETE_REASONS.map((r) => `
@@ -1374,25 +1480,31 @@
         ` : '';
 
         return `
-          <div class="border-2 rounded-xl p-3.5 ${border}">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="border-2 rounded-xl p-3.5 space-y-2.5 ${border}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                   <span class="px-2 py-0.5 rounded text-xs font-extrabold bg-slate-800 text-white">${escapeHtml(it.subject)}</span>
                   <span class="text-xs font-bold text-slate-600">${Number(it.minutes) || 0}분</span>
+                  <span class="px-2 py-0.5 rounded text-xs font-extrabold ${w >= 1 ? 'bg-emerald-700 text-white' : w > 0 ? 'bg-amber-500 text-white' : 'bg-rose-100 text-rose-800'}">${getStatusLabel(normStatus)}</span>
                   ${it.carriedFrom ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-[11px] font-bold text-slate-700">${escapeHtml(it.carriedFrom.slice(5))} 이월</span>` : ''}
                 </div>
-                <div class="text-base font-bold text-slate-900 break-words ${it.status === 'done' ? 'line-through text-slate-500' : ''}">${escapeHtml(it.title)}</div>
+                <div class="text-base font-bold text-slate-900 break-words ${w >= 1 ? 'line-through text-slate-500' : ''}">${escapeHtml(it.title)}</div>
               </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${w < 1 ? `<button type="button" onclick="carryOverSingleItem('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 border border-amber-500 text-amber-950 text-xs font-bold">내일로</button>` : ''}
+                <button type="button" onclick="openEditItemModal('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">수정</button>
+                <button type="button" onclick="deleteItem('${it.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 hover:text-rose-700 text-xs font-bold">삭제</button>
+              </div>
+            </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button type="button" onclick="setItemStatus('${it.id}', 'done')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 ${it.status === 'done' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-emerald-800 border-emerald-600'}">완료</button>
-                <button type="button" onclick="setItemStatus('${it.id}', 'partial')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 ${it.status === 'partial' ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-amber-800 border-amber-500'}">부분</button>
-                <button type="button" onclick="setItemStatus('${it.id}', 'pending')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 ${it.status === 'pending' ? 'bg-rose-700 text-white border-rose-800' : 'bg-white text-rose-800 border-rose-500'}">미완료</button>
-                ${it.status !== 'done' ? `<button type="button" onclick="carryOverSingleItem('${it.id}')" class="px-2.5 py-2 rounded-lg bg-amber-100 border border-amber-500 text-amber-950 text-xs font-bold">내일로</button>` : ''}
-                <button type="button" onclick="openEditItemModal('${it.id}')" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">수정</button>
-                <button type="button" onclick="deleteItem('${it.id}')" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-600 hover:text-rose-700 text-xs font-bold">삭제</button>
-              </div>
+            <!-- 5단계 세분 체크 버튼 (미완료 / 부분 25% · 50% · 75% / 완료) -->
+            <div class="grid grid-cols-5 gap-1.5">
+              ${steps.map((s) => `
+                <button type="button" onclick="setItemStatus('${it.id}', '${s.key}')" class="py-2 rounded-lg text-xs sm:text-sm font-extrabold border-2 transition ${normStatus === s.key ? s.on : s.off}">
+                  ${s.label}
+                </button>
+              `).join('')}
             </div>
             ${reasonRow}
           </div>
@@ -1407,24 +1519,22 @@
         const items = (appData.days[d] && appData.days[d].items) || [];
         const st = calcItemsStats(items);
         const dow = getDayOfWeek(d);
-        const weight = appData.weeklyWeights[dow] || 0;
         wItems = wItems.concat(items);
         return `
           <div onclick="openDayFromWeekly('${d}')" class="cursor-pointer bg-white border-2 rounded-xl p-3 hover:border-slate-900 transition ${d === selectedDate ? 'border-slate-900' : dow === 0 ? 'border-amber-400 bg-amber-50/30' : 'border-slate-300'}">
             <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
               <div>
                 <div class="text-sm font-extrabold">${formatKoreanDate(d)}</div>
-                <div class="text-[10px] font-bold ${dow === 0 ? 'text-amber-800' : 'text-slate-500'}">비중 ${weight}%${dow === 0 ? ' · 밀린 공부' : ''}</div>
+                <div class="text-[10px] font-bold ${dow === 0 ? 'text-amber-800' : 'text-slate-500'}">비중 ${appData.weeklyWeights[dow] || 0}%${dow === 0 ? ' · 밀린 공부' : ''}</div>
               </div>
               <span class="text-xs font-extrabold ${st.total === 0 ? 'text-slate-400' : st.rate >= 80 ? 'text-emerald-700' : st.rate >= 40 ? 'text-amber-700' : 'text-rose-700'}">${st.total ? st.rate + '%' : '-'}</span>
             </div>
             <div class="space-y-1">
-              ${items.length ? items.map((it) => `
-                <div class="text-xs flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full shrink-0 ${it.status === 'done' ? 'bg-emerald-600' : it.status === 'partial' ? 'bg-amber-500' : 'bg-rose-600'}"></span>
-                  <span class="truncate ${it.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800'}"><strong>${escapeHtml(it.subject)}</strong> ${escapeHtml(it.title)}</span>
-                </div>
-              `).join('') : '<div class="text-xs text-slate-400 py-3 text-center">계획 없음</div>'}
+              ${items.length ? items.map((it) => {
+                const w = getStatusWeight(it.status);
+                const dot = w >= 1 ? 'bg-emerald-600' : w > 0 ? 'bg-amber-500' : 'bg-rose-600';
+                return `<div class="text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0 ${dot}"></span><span class="truncate ${w >= 1 ? 'line-through text-slate-400' : 'text-slate-800'}"><strong>${escapeHtml(it.subject)}</strong> ${escapeHtml(it.title)}</span></div>`;
+              }).join('') : '<div class="text-xs text-slate-400 py-3 text-center">계획 없음</div>'}
             </div>
           </div>
         `;
@@ -1441,29 +1551,66 @@
           <div class="space-y-1">
             <div class="flex justify-between text-sm">
               <span class="font-extrabold">${escapeHtml(s.subject)}</span>
-              <span class="font-bold text-slate-700">${s.rate}% <span class="text-xs text-slate-500">(${s.done}완료·${s.partial}부분 / ${s.total}건)</span></span>
+              <span class="font-bold text-slate-700">${s.rate}% <span class="text-xs text-slate-500">(완료 ${s.done}·부분 ${s.partial} / ${s.total}건)</span></span>
             </div>
-            <div class="w-full h-3.5 bg-slate-200 rounded overflow-hidden flex">
-              <div class="bg-emerald-600 h-full" style="width:${Math.round((s.done / s.total) * 100)}%"></div>
-              <div class="bg-amber-500 h-full" style="width:${Math.round((s.partial / s.total) * 100)}%"></div>
+            <div class="w-full h-3.5 bg-slate-200 rounded overflow-hidden">
+              <div class="bg-emerald-600 h-full" style="width:${s.rate}%"></div>
             </div>
           </div>
         `).join('')
         : '<p class="text-sm text-slate-500">학습 계획을 등록하면 과목별 그래프가 표시됩니다.</p>';
 
       document.getElementById('reason-breakdown-list').innerHTML = m.reasons.length
-        ? m.reasons.map((r) => `
-          <div class="flex items-center justify-between text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-            <span class="font-bold text-slate-800">${escapeHtml(r.reason)}</span>
-            <span class="font-extrabold text-rose-700">${r.count}회</span>
-          </div>
-        `).join('')
+        ? m.reasons.map((r) => `<div class="flex items-center justify-between text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"><span class="font-bold text-slate-800">${escapeHtml(r.reason)}</span><span class="font-extrabold text-rose-700">${r.count}회</span></div>`).join('')
         : '<p class="text-sm text-slate-500">기록된 미완료 사유가 없습니다.</p>';
 
       document.getElementById('dashboard-calendar-grid').innerHTML = m.dates.map((d) => {
         const st = calcItemsStats((appData.days[d] && appData.days[d].items) || []);
         const cls = st.total === 0 ? 'bg-slate-100 text-slate-500 border-slate-300' : st.rate >= 80 ? 'bg-emerald-600 text-white border-emerald-700' : st.rate >= 40 ? 'bg-amber-500 text-white border-amber-600' : 'bg-rose-600 text-white border-rose-700';
         return `<button type="button" onclick="openDayFromWeekly('${d}')" class="p-1.5 rounded-lg border text-center ${cls}"><div class="text-[10px] font-bold">${d.slice(5)}</div><div class="text-xs font-extrabold">${st.total ? st.rate + '%' : '-'}</div></button>`;
+      }).join('');
+    }
+
+    // ==================== 별명 랭킹 ====================
+    async function refreshRanking() {
+      if (connState.mode === 'local' && !connState.gasUrl) {
+        publicRanking = loadLocalStudentsForTeacher()
+          .map((s) => ({ nickname: s.nickname || '익명 학습자', totalRate: s.totalRate, weekRate: s.weekRate, currentStreak: s.currentStreak, doneCount: s.doneCount, totalCount: s.totalCount }))
+          .sort((a, b) => (b.totalRate - a.totalRate) || (b.currentStreak - a.currentStreak));
+        renderStudentRanking();
+        return;
+      }
+      try {
+        const res = await callGasApi('getRanking', {});
+        publicRanking = Array.isArray(res.ranking) ? res.ranking : [];
+        renderStudentRanking();
+      } catch (err) {
+        renderStudentRanking();
+      }
+    }
+
+    function renderStudentRanking() {
+      const wrap = document.getElementById('student-ranking-list');
+      if (!publicRanking.length) {
+        wrap.innerHTML = '<p class="text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 제출된 랭킹 데이터가 없습니다. [선생님께 제출하기]를 누르면 별명 랭킹에 반영됩니다.</p>';
+        return;
+      }
+      const myNick = (appData.profile.nickname || '').trim();
+      wrap.innerHTML = publicRanking.slice(0, 30).map((r, i) => {
+        const isMe = myNick && r.nickname === myNick;
+        const rankCls = i === 0 ? 'bg-slate-900 text-white' : i === 1 ? 'bg-slate-700 text-white' : i === 2 ? 'bg-slate-500 text-white' : 'bg-slate-200 text-slate-800';
+        return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border-2 ${isMe ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-slate-50'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-extrabold shrink-0 ${rankCls}">${i + 1}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(r.nickname)} ${isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px]">나</span>' : ''}</div>
+                <div class="text-xs text-slate-600">이번 주 ${r.weekRate}% · 연속 ${r.currentStreak}일 · 완료 ${r.doneCount}/${r.totalCount}건</div>
+              </div>
+            </div>
+            <div class="text-lg font-extrabold text-slate-900 shrink-0">${r.totalRate}%</div>
+          </div>
+        `;
       }).join('');
     }
 
@@ -1493,9 +1640,7 @@
       const minutes = Math.max(5, Math.min(600, Number(document.getElementById('item-minutes').value) || 60));
       if (!subject || !title) return;
       ensureDayObj(selectedDate).items.push({ id: genId('it'), subject, title, minutes, status: 'pending', reason: '', carriedFrom: '' });
-      saveData();
-      document.getElementById('item-title').value = '';
-      renderAll();
+      saveData(); document.getElementById('item-title').value = ''; renderAll();
       showToast('학습 계획이 추가되었습니다.', 'success');
     }
 
@@ -1517,9 +1662,7 @@
       item.subject = document.getElementById('edit-item-subject').value.trim();
       item.title = document.getElementById('edit-item-title').value.trim().slice(0, 140);
       item.minutes = Math.max(5, Math.min(600, Number(document.getElementById('edit-item-minutes').value) || 50));
-      saveData();
-      closeModal('modal-edit-item');
-      renderAll();
+      saveData(); closeModal('modal-edit-item'); renderAll();
       showToast('학습 계획을 수정했습니다.', 'success');
     }
 
@@ -1528,28 +1671,24 @@
       if (!item) return;
       item.status = status;
       if (status === 'done') item.reason = '';
-      saveData();
-      renderAll();
+      saveData(); renderAll();
     }
 
     function setItemReason(id, reason) {
       const item = ensureDayObj(selectedDate).items.find((x) => x.id === id);
       if (!item) return;
       item.reason = String(reason || '').trim().slice(0, 80);
-      saveData();
-      renderAll();
+      saveData(); renderAll();
     }
 
     function deleteItem(id) {
       const dayObj = ensureDayObj(selectedDate);
       dayObj.items = dayObj.items.filter((x) => x.id !== id);
-      saveData();
-      renderAll();
+      saveData(); renderAll();
     }
 
     function handleReflectionChange(val) {
-      ensureDayObj(selectedDate).reflection = val;
-      saveData();
+      ensureDayObj(selectedDate).reflection = val; saveData();
       document.getElementById('reflection-saved-badge').textContent = '저장됨';
     }
 
@@ -1559,18 +1698,14 @@
       const tomorrow = addDays(selectedDate, 1);
       if (tomorrow > appData.profile.endDate) appData.profile.endDate = tomorrow;
       const nextDay = ensureDayObj(tomorrow);
-      if (nextDay.items.some((x) => x.subject === item.subject && x.title === item.title)) {
-        showToast('내일 계획표에 이미 같은 항목이 있습니다.', 'warn');
-        return;
-      }
+      if (nextDay.items.some((x) => x.subject === item.subject && x.title === item.title)) { showToast('내일 계획표에 이미 같은 항목이 있습니다.', 'warn'); return; }
       nextDay.items.push({ id: genId('it'), subject: item.subject, title: item.title, minutes: item.minutes, status: 'pending', reason: '', carriedFrom: selectedDate });
-      saveData();
-      renderAll();
+      saveData(); renderAll();
       showToast(`내일(${tomorrow.slice(5)})로 복사했습니다.`, 'success');
     }
 
     function carryOverAllIncomplete() {
-      const targets = ensureDayObj(selectedDate).items.filter((x) => x.status !== 'done');
+      const targets = ensureDayObj(selectedDate).items.filter((x) => getStatusWeight(x.status) < 1);
       if (!targets.length) { showToast('내일로 미룰 미완료 항목이 없습니다.', 'info'); return; }
       const tomorrow = addDays(selectedDate, 1);
       if (tomorrow > appData.profile.endDate) appData.profile.endDate = tomorrow;
@@ -1582,8 +1717,7 @@
           count += 1;
         }
       }
-      saveData();
-      renderAll();
+      saveData(); renderAll();
       showToast(count ? `미완료 ${count}건을 내일로 복사했습니다.` : '이미 내일 계획표에 있습니다.', count ? 'success' : 'warn');
     }
 
@@ -1619,51 +1753,85 @@
     function switchProfile(key) {
       const loaded = loadProfileByKey(key);
       if (!loaded) return;
-      activeStorageKey = key;
-      appData = loaded;
+      activeStorageKey = key; appData = loaded;
       localStorage.setItem(ACTIVE_PROFILE_KEY, key);
       selectedDate = appData.profile.startDate;
       document.getElementById('plan-start-date').value = appData.profile.startDate;
       document.getElementById('plan-end-date').value = appData.profile.endDate;
-      closeModal('modal-profile');
-      renderAll();
+      closeModal('modal-profile'); renderAll();
       showToast(`${appData.profile.studentId} ${appData.profile.studentName} 프로필로 전환했습니다.`, 'success');
     }
 
-    function handleSaveProfile(e) {
+    async function handleSaveProfile(e) {
       e.preventDefault();
       const studentId = document.getElementById('prof-student-id').value.trim();
       const studentName = document.getElementById('prof-student-name').value.trim();
-      const className = document.getElementById('prof-class-name').value.trim();
+      let className = document.getElementById('prof-class-name').value.trim();
       const startDate = document.getElementById('prof-start-date').value;
       const endDate = document.getElementById('prof-end-date').value;
       if (startDate > endDate) { showToast('종료일은 시작일 이후여야 합니다.', 'warn'); return; }
 
+      let verifiedNick = appData.profile.nickname || '';
+      let verifiedFb = null;
+      let verifiedChecked = appData.teacherChecked;
+
+      // 서버(Google Sheets) 연결 시 교사 등록 명단 검증 및 별명·피드백 자동 동기화
+      if (connState.mode !== 'local' || connState.gasUrl) {
+        const btn = document.getElementById('btn-save-profile');
+        btn.disabled = true; btn.textContent = '명단 확인 중...';
+        try {
+          const res = await callGasApi('studentVerify', { studentId, studentName });
+          if (res.rosterActive && !res.registered) {
+            showToast('교사가 등록한 학생 명단에 없는 학번·이름입니다. 선생님께 확인해 주세요.', 'error');
+            return;
+          }
+          if (res.student) {
+            verifiedNick = res.student.nickname || verifiedNick;
+            if (!className && res.student.className) className = res.student.className;
+          }
+          if (res.teacherFeedback) verifiedFb = res.teacherFeedback;
+          verifiedChecked = Boolean(res.teacherChecked);
+        } catch (err) {
+          showToast(err.message, 'warn');
+        } finally {
+          btn.disabled = false; btn.textContent = '확인 및 저장';
+        }
+      } else {
+        // 로컬 명단 확인
+        const localRoster = getLocalRoster();
+        if (localRoster.length > 0) {
+          const found = localRoster.find((r) => r.studentId === studentId && r.studentName === studentName);
+          if (!found) {
+            showToast('교사가 등록한 명단에 없는 학번·이름입니다.', 'error');
+            return;
+          }
+          verifiedNick = found.nickname || verifiedNick;
+          if (!className && found.className) className = found.className;
+        }
+      }
+
       const newKey = makeProfileKey(studentId, studentName);
       if (newKey !== activeStorageKey) {
         const existing = loadProfileByKey(newKey);
-        if (existing && confirm(`'${studentId} ${studentName}' 기존 기록을 불러올까요?`)) {
-          appData = existing;
-        }
+        if (existing) appData = existing;
         activeStorageKey = newKey;
       }
-      appData.profile = { studentId, studentName, className, startDate, endDate };
+      appData.profile = { studentId, studentName, className, nickname: verifiedNick, startDate, endDate };
+      if (verifiedFb) appData.teacherFeedback = verifiedFb;
+      appData.teacherChecked = verifiedChecked;
+
       document.getElementById('plan-start-date').value = startDate;
       document.getElementById('plan-end-date').value = endDate;
       if (selectedDate < startDate || selectedDate > endDate) selectedDate = startDate;
-      saveData();
-      closeModal('modal-profile');
-      renderAll();
-      showToast('기본 정보와 기간을 저장했습니다.', 'success');
+      saveData(); closeModal('modal-profile'); renderAll();
+      showToast(verifiedNick ? `${studentName} 학생 로그인 완료 (별명: ${verifiedNick})` : '기본 정보와 기간을 저장했습니다.', 'success');
     }
 
     function handleSaveGoals(e) {
       e.preventDefault();
       appData.goals = [document.getElementById('goal-1').value.trim(), document.getElementById('goal-2').value.trim(), document.getElementById('goal-3').value.trim()];
       appData.rules = document.getElementById('study-rules-input').value.trim();
-      saveData();
-      closeModal('modal-goals');
-      renderAll();
+      saveData(); closeModal('modal-goals'); renderAll();
       showToast('핵심 목표와 공부 규칙을 저장했습니다.', 'success');
     }
 
@@ -1673,25 +1841,18 @@
         <button type="button" onclick="toggleRoutineWeekday(${dow})" class="py-2 rounded-lg border-2 text-xs font-extrabold ${selectedRoutineDays.has(dow) ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">${DAY_NAMES[dow]}</button>
       `).join('');
     }
-    function toggleRoutineWeekday(dow) {
-      if (selectedRoutineDays.has(dow)) selectedRoutineDays.delete(dow); else selectedRoutineDays.add(dow);
-      renderRoutineWeekdays(); updateRoutinePreview();
-    }
+    function toggleRoutineWeekday(dow) { if (selectedRoutineDays.has(dow)) selectedRoutineDays.delete(dow); else selectedRoutineDays.add(dow); renderRoutineWeekdays(); updateRoutinePreview(); }
     function applyRoutinePreset(sub, title, mins, days) {
       if (!appData.subjects.includes(sub)) { appData.subjects.unshift(sub); saveData(); renderAll(); }
       document.getElementById('routine-subject').value = sub;
       document.getElementById('routine-title').value = title;
       document.getElementById('routine-minutes').value = mins;
-      renderRoutineWeekdays(days);
-      updateRoutinePreview();
+      renderRoutineWeekdays(days); updateRoutinePreview();
     }
     function getRoutineTargetDates() {
-      return getDatesInRange(document.getElementById('routine-start').value, document.getElementById('routine-end').value)
-        .filter((d) => selectedRoutineDays.has(getDayOfWeek(d)));
+      return getDatesInRange(document.getElementById('routine-start').value, document.getElementById('routine-end').value).filter((d) => selectedRoutineDays.has(getDayOfWeek(d)));
     }
-    function updateRoutinePreview() {
-      document.getElementById('routine-preview-count').textContent = `적용 날짜: 총 ${getRoutineTargetDates().length}일`;
-    }
+    function updateRoutinePreview() { document.getElementById('routine-preview-count').textContent = `적용 날짜: 총 ${getRoutineTargetDates().length}일`; }
     function handleBatchRoutine(e) {
       e.preventDefault();
       const subject = document.getElementById('routine-subject').value.trim();
@@ -1724,23 +1885,18 @@
     }
     function handleAddSubject(e) {
       e.preventDefault();
-      const inp = document.getElementById('new-subject-input');
-      const v = inp.value.trim();
+      const inp = document.getElementById('new-subject-input'), v = inp.value.trim();
       if (!v || appData.subjects.includes(v)) return;
       appData.subjects.push(v); inp.value = ''; saveData(); renderSubjectsManageList(); renderAll();
     }
     function renameSubject(i) {
-      const oldName = appData.subjects[i];
-      const next = prompt('새 과목명:', oldName);
+      const oldName = appData.subjects[i], next = prompt('새 과목명:', oldName);
       if (!next || !next.trim() || next.trim() === oldName) return;
       appData.subjects[i] = next.trim();
       for (const d of Object.values(appData.days)) for (const it of d.items || []) if (it.subject === oldName) it.subject = next.trim();
       saveData(); renderSubjectsManageList(); renderAll();
     }
-    function removeSubject(i) {
-      if (appData.subjects.length <= 1) return;
-      appData.subjects.splice(i, 1); saveData(); renderSubjectsManageList(); renderAll();
-    }
+    function removeSubject(i) { if (appData.subjects.length <= 1) return; appData.subjects.splice(i, 1); saveData(); renderSubjectsManageList(); renderAll(); }
     function resetDefaultSubjects() { appData.subjects = [...DEFAULT_SUBJECTS]; saveData(); renderSubjectsManageList(); renderAll(); }
 
     // ==================== 백업·CSV·A4 인쇄 ====================
@@ -1749,7 +1905,6 @@
       const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
     function csvEscape(v) { return `"${String(v == null ? '' : v).replace(/"/g, '""')}"`; }
-
     function exportJSON() {
       downloadBlob(JSON.stringify(appData, null, 2), `방학계획_${sanitizeKeyPart(appData.profile.studentId) || '학생'}_${getTodayStr().replace(/-/g, '')}.json`, 'application/json;charset=utf-8');
       showToast('JSON 백업을 저장했습니다.', 'success');
@@ -1765,29 +1920,26 @@
           appData = ensureDataIntegrity({ ...createEmptyData(), ...parsed });
           activeStorageKey = makeProfileKey(appData.profile.studentId, appData.profile.studentName);
           selectedDate = appData.profile.startDate;
-          saveData(); renderAll();
-          showToast('JSON 백업을 불러왔습니다.', 'success');
+          saveData(); renderAll(); showToast('JSON 백업을 불러왔습니다.', 'success');
         } catch { showToast('올바른 JSON 파일이 아닙니다.', 'error'); }
       };
       r.readAsText(file, 'utf-8');
     }
     function exportCSV() {
-      const ko = { done: '완료', partial: '부분완료', pending: '미완료' };
-      const rows = [['학번', '이름', '날짜', '과목', '학습내용', '목표시간(분)', '상태', '사유', '회고']];
+      const rows = [['학번', '이름', '별명', '날짜', '과목', '학습내용', '목표시간(분)', '상태', '사유', '회고']];
       for (const d of getDatesInRange(appData.profile.startDate, appData.profile.endDate)) {
         const dayObj = appData.days[d];
         if (!dayObj) continue;
-        for (const it of dayObj.items) rows.push([appData.profile.studentId, appData.profile.studentName, d, it.subject, it.title, it.minutes, ko[it.status] || '미완료', it.reason || '', dayObj.reflection || '']);
+        for (const it of dayObj.items) rows.push([appData.profile.studentId, appData.profile.studentName, appData.profile.nickname || '', d, it.subject, it.title, it.minutes, getStatusLabel(it.status), it.reason || '', dayObj.reflection || '']);
       }
       downloadBlob('\uFEFF' + rows.map((r) => r.map(csvEscape).join(',')).join('\r\n'), `방학학습점검_${sanitizeKeyPart(appData.profile.studentId) || '학생'}.csv`, 'text/csv;charset=utf-8');
     }
     function printA4Report() {
       const m = computeMetricsForData(appData, selectedDate);
       const p = appData.profile;
-      const ko = { done: '완료', partial: '부분', pending: '미완료' };
       const dailyRows = m.dates.filter((d) => appData.days[d] && (appData.days[d].items.length || appData.days[d].reflection)).map((d) => {
         const obj = appData.days[d];
-        const txt = obj.items.map((it) => `[${ko[it.status]}] ${it.subject}: ${it.title} (${it.minutes}분)${it.reason ? ' - ' + it.reason : ''}`).join('\n');
+        const txt = obj.items.map((it) => `[${getStatusLabel(it.status)}] ${it.subject}: ${it.title} (${it.minutes}분)${it.reason ? ' - ' + it.reason : ''}`).join('\n');
         return `<tr class="print-break-avoid"><td class="border border-slate-400 px-2 py-1 font-bold whitespace-nowrap align-top">${d}</td><td class="border border-slate-400 px-2 py-1 whitespace-pre-line align-top">${escapeHtml(txt || '-')}</td><td class="border border-slate-400 px-2 py-1 align-top">${escapeHtml(obj.reflection || '-')}</td></tr>`;
       }).join('') || '<tr><td colspan="3" class="border border-slate-400 p-2 text-center">기록 없음</td></tr>';
 
@@ -1807,7 +1959,7 @@
             <tbody>${dailyRows}</tbody>
           </table>
           <div class="border border-slate-600 p-3 rounded print-break-avoid space-y-3">
-            <div class="font-extrabold">담당 교사 피드백</div>
+            <div class="font-extrabold">담당 교사 점검 (${appData.teacherChecked ? '확인 완료' : '미확인'}) 및 피드백</div>
             <div class="min-h-[40px]">${escapeHtml((appData.teacherFeedback && appData.teacherFeedback.text) || '')}</div>
             <div class="flex justify-end gap-8 pt-2 border-t border-slate-300 font-bold"><span>학생 확인: ____________ (인)</span><span>교사 확인: ____________ (인)</span></div>
           </div>
@@ -1857,7 +2009,7 @@
       } else {
         pill.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300';
         pill.textContent = '로컬 저장';
-        tStatus.textContent = '현재 미연결(로컬 모드)입니다. 시트 제출을 받으려면 우측 [구글 시트 연동 설정] 또는 Vercel 환경변수를 연결하세요.';
+        tStatus.textContent = '현재 미연결(로컬 모드)입니다. 시트 연동을 위해 우측 [구글 시트 연동 설정] 또는 Vercel 환경변수를 연결하세요.';
         if (localWrap) localWrap.classList.remove('hidden');
       }
     }
@@ -1893,15 +2045,15 @@
 
     async function submitToGoogleSheet() {
       const p = appData.profile;
-      if (!p.studentId || !p.studentName) { openModal('modal-profile'); showToast('먼저 학번과 이름을 입력해 주세요.', 'warn'); return; }
+      if (!p.studentId || !p.studentName) { openModal('modal-profile'); showToast('먼저 학번과 이름을 입력해 로그인해 주세요.', 'warn'); return; }
       if (connState.mode === 'local' && !connState.gasUrl) { switchAppMode('teacher'); document.getElementById('gas-settings-box').classList.remove('hidden'); showToast('먼저 Google Sheets 연동 URL을 설정해 주세요.', 'warn'); return; }
 
-      const btn = document.getElementById('btn-header-submit');
+      const btn = document.getElementById('btn-bottom-submit');
       btn.disabled = true; btn.textContent = '제출 중...';
       try {
         const m = computeMetricsForData(appData, selectedDate);
         const res = await callGasApi('submitStudent', {
-          studentId: p.studentId, studentName: p.studentName, className: p.className || '',
+          studentId: p.studentId, studentName: p.studentName, className: p.className || '', nickname: p.nickname || '',
           startDate: p.startDate, endDate: p.endDate,
           goalsText: (appData.goals || []).filter(Boolean).join(' / '), rulesText: appData.rules || '',
           summary: {
@@ -1913,53 +2065,73 @@
           snapshotJson: JSON.stringify(appData)
         });
         appData.lastSubmittedAt = res.submittedAt || new Date().toLocaleString('ko-KR');
-        if (res.teacherFeedback && res.teacherFeedback.text) appData.teacherFeedback = res.teacherFeedback;
+        if (res.nickname) appData.profile.nickname = res.nickname;
+        if (typeof res.teacherChecked === 'boolean') appData.teacherChecked = res.teacherChecked;
+        if (res.teacherFeedback) appData.teacherFeedback = res.teacherFeedback;
         saveData(); renderAll();
+        await refreshRanking();
         showToast('선생님께 성공적으로 제출되었습니다.', 'success');
       } catch (err) { showToast(err.message, 'error'); }
-      finally { btn.disabled = false; btn.textContent = '선생님께 제출'; }
+      finally { btn.disabled = false; btn.textContent = '선생님께 제출하기'; }
     }
 
     async function fetchTeacherFeedback() {
-      if (!appData.profile.studentId || !appData.profile.studentName) return;
+      if (!appData.profile.studentId || !appData.profile.studentName) { openModal('modal-profile'); return; }
+      if (connState.mode === 'local' && !connState.gasUrl) { renderAll(); showToast('로컬 저장 상태에서 최신 내용을 확인했습니다.', 'info'); return; }
       try {
         const res = await callGasApi('getFeedback', { studentId: appData.profile.studentId, studentName: appData.profile.studentName });
-        if (res.teacherFeedback && res.teacherFeedback.text) {
-          appData.teacherFeedback = res.teacherFeedback; saveData(); renderAll();
-          showToast('최신 피드백을 불러왔습니다.', 'success');
-        } else { showToast('등록된 피드백이 아직 없습니다.', 'info'); }
+        if (res.nickname) appData.profile.nickname = res.nickname;
+        appData.teacherChecked = Boolean(res.teacherChecked);
+        if (res.teacherFeedback) appData.teacherFeedback = res.teacherFeedback;
+        saveData(); renderAll();
+        showToast(res.teacherFeedback && res.teacherFeedback.text ? '선생님 피드백을 불러왔습니다.' : '아직 등록된 피드백이 없습니다.', 'success');
       } catch (err) { showToast(err.message, 'error'); }
     }
 
-    // ==================== 교사 모드 로직 ====================
+    // ==================== 교사 점검 화면 로직 ====================
     function loadLocalStudentsForTeacher() {
-      const list = [];
+      const roster = getLocalRoster();
+      const map = new Map();
+      for (const r of roster) {
+        const key = `${r.studentId}::${r.studentName}`;
+        map.set(key, {
+          studentId: r.studentId, studentName: r.studentName, className: r.className || '', nickname: r.nickname || '',
+          totalRate: 0, weekRate: 0, currentStreak: 0, doneCount: 0, partialCount: 0, pendingCount: 0, totalCount: 0,
+          latestReflection: '', teacherFeedback: '', teacherChecked: false, submittedAt: '미제출', _localKey: makeProfileKey(r.studentId, r.studentName)
+        });
+      }
       for (const entry of getSavedProfilesIndex()) {
         const d = loadProfileByKey(entry.key);
-        if (!d) continue;
+        if (!d || (!d.profile.studentId && !d.profile.studentName)) continue;
         const m = computeMetricsForData(d, getTodayStr());
-        list.push({
-          studentId: d.profile.studentId, studentName: d.profile.studentName, className: d.profile.className || '',
+        const key = `${d.profile.studentId}::${d.profile.studentName}`;
+        const prev = map.get(key);
+        map.set(key, {
+          studentId: d.profile.studentId, studentName: d.profile.studentName, className: d.profile.className || (prev ? prev.className : ''),
+          nickname: d.profile.nickname || (prev ? prev.nickname : ''),
           totalRate: m.overall.rate, weekRate: m.weekly.rate, currentStreak: m.currentStreak,
           doneCount: m.overall.done, partialCount: m.overall.partial, pendingCount: m.overall.pending, totalCount: m.overall.total,
           latestReflection: m.reflections[0] ? m.reflections[0].text : '',
           teacherFeedback: (d.teacherFeedback && d.teacherFeedback.text) || '',
+          teacherChecked: Boolean(d.teacherChecked),
           submittedAt: d.lastSubmittedAt || '로컬 저장',
           _localKey: entry.key
         });
       }
-      return list;
+      return Array.from(map.values());
     }
 
     function openTeacherLocalPreview() {
       teacherState.localPreview = true;
       teacherState.loggedIn = true;
+      teacherState.roster = getLocalRoster();
       teacherState.students = loadLocalStudentsForTeacher();
       document.getElementById('teacher-login-card').classList.add('hidden');
       document.getElementById('teacher-dashboard-box').classList.remove('hidden');
       document.getElementById('btn-teacher-logout').classList.remove('hidden');
+      switchTeacherTab('inspect');
       renderTeacherTable();
-      showToast('이 기기 저장 데이터로 교사 화면을 미리봅니다.', 'info');
+      showToast('이 기기 저장 데이터로 교사 점검 화면을 엽니다.', 'info');
     }
 
     async function handleTeacherLogin(e) {
@@ -1976,18 +2148,18 @@
       try {
         teacherState.localPreview = false;
         teacherState.pinHash = await sha256Hex(pin);
-        await refreshTeacherList();
+        await refreshTeacherAll();
         teacherState.loggedIn = true;
         document.getElementById('teacher-pin-input').value = '';
         document.getElementById('teacher-login-card').classList.add('hidden');
         document.getElementById('teacher-dashboard-box').classList.remove('hidden');
         document.getElementById('btn-teacher-logout').classList.remove('hidden');
-        renderTeacherTable();
+        switchTeacherTab('inspect');
         showToast('교사 점검 화면에 로그인했습니다.', 'success');
       } catch (err) {
         teacherState.pinHash = '';
         showToast(err.message, 'error');
-      } finally { btn.disabled = false; btn.textContent = '교사 화면 열기'; }
+      } finally { btn.disabled = false; btn.textContent = '교사 점검 화면 열기'; }
     }
 
     function teacherLogout() {
@@ -1998,58 +2170,120 @@
       document.getElementById('btn-teacher-logout').classList.add('hidden');
     }
 
-    async function refreshTeacherList() {
-      if (teacherState.localPreview) { teacherState.students = loadLocalStudentsForTeacher(); renderTeacherTable(); return; }
-      const res = await callGasApi('teacherList', { pinHash: teacherState.pinHash });
-      teacherState.students = Array.isArray(res.students) ? res.students : [];
-      renderTeacherTable();
+    async function refreshTeacherAll() {
+      if (teacherState.localPreview) {
+        teacherState.roster = getLocalRoster();
+        teacherState.students = loadLocalStudentsForTeacher();
+        renderTeacherTable(); renderRosterTable(); renderTeacherRanking();
+        return;
+      }
+      const [listRes, rosterRes] = await Promise.all([
+        callGasApi('teacherList', { pinHash: teacherState.pinHash }),
+        callGasApi('teacherGetRoster', { pinHash: teacherState.pinHash })
+      ]);
+      teacherState.students = Array.isArray(listRes.students) ? listRes.students : [];
+      teacherState.roster = Array.isArray(rosterRes.roster) ? rosterRes.roster : [];
+      renderTeacherTable(); renderRosterTable(); renderTeacherRanking();
     }
 
     function renderTeacherTable() {
       const q = (document.getElementById('teacher-search-input').value || '').trim().toLowerCase();
       const sortBy = document.getElementById('teacher-sort-select').value;
-      const list = teacherState.students.filter((s) => !q || `${s.studentId} ${s.studentName} ${s.className}`.toLowerCase().includes(q));
+      const list = teacherState.students.filter((s) => !q || `${s.studentId} ${s.studentName} ${s.nickname} ${s.className}`.toLowerCase().includes(q));
       if (sortBy === 'id') list.sort((a, b) => String(a.studentId).localeCompare(String(b.studentId)));
       else if (sortBy === 'rateDesc') list.sort((a, b) => (b.totalRate || 0) - (a.totalRate || 0));
       else if (sortBy === 'rateAsc') list.sort((a, b) => (a.totalRate || 0) - (b.totalRate || 0));
       else if (sortBy === 'recent') list.sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
 
       const avg = list.length ? Math.round(list.reduce((a, s) => a + (Number(s.totalRate) || 0), 0) / list.length) : 0;
-      const high = list.filter((s) => (Number(s.totalRate) || 0) >= 80).length;
+      const checkedCnt = list.filter((s) => s.teacherChecked).length;
 
       document.getElementById('teacher-summary-stats').innerHTML = `
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">제출 학생</div><div class="text-xl font-extrabold">${list.length}명</div></div>
+        <div class="bg-white border-2 border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">전체 학생</div><div class="text-xl font-extrabold">${list.length}명</div></div>
         <div class="bg-white border-2 border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">평균 달성률</div><div class="text-xl font-extrabold">${avg}%</div></div>
-        <div class="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-3"><div class="text-xs font-bold text-emerald-800">80% 이상 우수</div><div class="text-xl font-extrabold text-emerald-900">${high}명</div></div>
+        <div class="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-3"><div class="text-xs font-bold text-emerald-800">교사 확인 완료</div><div class="text-xl font-extrabold text-emerald-900">${checkedCnt}명</div></div>
       `;
 
       const tbody = document.getElementById('teacher-students-tbody');
-      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">제출된 학생 기록이 없습니다.</td></tr>'; return; }
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">등록되거나 제출된 학생이 없습니다. [학생 등록·별명 관리]에서 학생을 등록해 보세요.</td></tr>'; return; }
       tbody.innerHTML = list.map((s) => {
         const origIdx = teacherState.students.indexOf(s);
         const cls = s.totalRate >= 80 ? 'text-emerald-700' : s.totalRate >= 40 ? 'text-amber-700' : 'text-rose-700';
+        const chkHtml = s.teacherChecked
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-xs font-bold">확인함</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-xs font-bold">미확인</span>';
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 font-bold">${escapeHtml(s.studentId)}</td>
-            <td class="px-3 py-2.5 font-bold">${escapeHtml(s.studentName)}</td>
+            <td class="px-3 py-2.5">
+              <div class="font-bold text-slate-900">${escapeHtml(s.studentName)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(s.nickname || '별명 미배정')}</div>
+            </td>
             <td class="px-3 py-2.5 font-extrabold ${cls}">${s.totalRate}% <span class="text-xs font-normal text-slate-500">(${s.doneCount}/${s.totalCount})</span></td>
             <td class="px-3 py-2.5 font-bold">${s.weekRate}%</td>
             <td class="px-3 py-2.5 font-bold">${s.currentStreak}일</td>
-            <td class="px-3 py-2.5 text-xs text-slate-600">${escapeHtml(s.submittedAt || '-')}</td>
+            <td class="px-3 py-2.5 text-center">${chkHtml}</td>
             <td class="px-3 py-2.5 text-center"><button type="button" onclick="inspectStudentByIndex(${origIdx})" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">상세 점검</button></td>
           </tr>
         `;
       }).join('');
     }
 
+    // ==================== 칭찬 / 격려 / 야단침 비율(%) 슬라이더 (합계 100%) ====================
+    function setTonePreset(praise, encourage, scold) {
+      document.getElementById('tone-praise').value = praise;
+      document.getElementById('tone-encourage').value = encourage;
+      document.getElementById('tone-scold').value = scold;
+      updateToneLabels();
+    }
+
+    function onToneSliderChange(changed) {
+      let p = Number(document.getElementById('tone-praise').value);
+      let e = Number(document.getElementById('tone-encourage').value);
+      let s = Number(document.getElementById('tone-scold').value);
+
+      if (changed === 'praise') {
+        const rem = 100 - p;
+        const other = e + s;
+        e = other > 0 ? Math.round((rem * e) / other / 5) * 5 : Math.round((rem / 2) / 5) * 5;
+        s = rem - e;
+      } else if (changed === 'encourage') {
+        const rem = 100 - e;
+        const other = p + s;
+        p = other > 0 ? Math.round((rem * p) / other / 5) * 5 : Math.round((rem / 2) / 5) * 5;
+        s = rem - p;
+      } else {
+        const rem = 100 - s;
+        const other = p + e;
+        p = other > 0 ? Math.round((rem * p) / other / 5) * 5 : Math.round((rem / 2) / 5) * 5;
+        e = rem - p;
+      }
+      document.getElementById('tone-praise').value = Math.max(0, Math.min(100, p));
+      document.getElementById('tone-encourage').value = Math.max(0, Math.min(100, e));
+      document.getElementById('tone-scold').value = Math.max(0, Math.min(100, s));
+      updateToneLabels();
+    }
+
+    function updateToneLabels() {
+      document.getElementById('tone-praise-label').textContent = `${document.getElementById('tone-praise').value}%`;
+      document.getElementById('tone-encourage-label').textContent = `${document.getElementById('tone-encourage').value}%`;
+      document.getElementById('tone-scold-label').textContent = `${document.getElementById('tone-scold').value}%`;
+    }
+
     async function inspectStudentByIndex(idx) {
       const s = teacherState.students[idx];
       if (!s) return;
       teacherState.selectedStudent = s;
-      document.getElementById('teacher-detail-title').textContent = `${s.studentId} ${s.studentName} 실천 점검`;
+      document.getElementById('teacher-detail-title').textContent = `${s.studentId} ${s.studentName} (${s.nickname || '별명없음'}) 점검`;
       document.getElementById('teacher-fb-input').value = s.teacherFeedback || '';
+      document.getElementById('teacher-checked-checkbox').checked = Boolean(s.teacherChecked);
       document.getElementById('teacher-ai-note').value = '';
       document.getElementById('teacher-ai-status').textContent = '';
+
+      // 학생 달성률에 따라 기본 칭찬/격려/야단침 추천 비율 자동 제안
+      if (s.totalRate >= 80) setTonePreset(60, 30, 10);
+      else if (s.totalRate >= 50) setTonePreset(35, 45, 20);
+      else setTonePreset(10, 35, 55);
 
       let snap = null;
       try {
@@ -2065,64 +2299,185 @@
         const dates = Object.keys(snap.days).sort().reverse().slice(0, 7);
         const rows = dates.map((d) => {
           const obj = snap.days[d];
-          const items = (obj.items || []).map((it) => `[${it.status === 'done' ? '완료' : it.status === 'partial' ? '부분' : '미완료'}] ${it.subject}: ${it.title}${it.reason ? ` (${it.reason})` : ''}`).join(' / ');
+          const items = (obj.items || []).map((it) => `[${getStatusLabel(it.status)}] ${it.subject}: ${it.title}${it.reason ? ` (${it.reason})` : ''}`).join(' / ');
           return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"><div class="font-extrabold text-slate-800">${d}</div><div class="text-slate-700 mt-0.5">${escapeHtml(items || '계획 없음')}</div>${obj.reflection ? `<div class="text-blue-900 font-semibold mt-1">회고: ${escapeHtml(obj.reflection)}</div>` : ''}</div>`;
         }).join('');
         html = `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"><strong>핵심 목표:</strong> ${escapeHtml((snap.goals || []).filter(Boolean).join(' · ') || '-')}</div><div class="space-y-1.5 max-h-52 overflow-y-auto">${rows || '<p class="text-xs text-slate-500">최근 기록 없음</p>'}</div>`;
       } else {
-        html = `<p class="text-xs text-slate-600">최근 회고: ${escapeHtml(s.latestReflection || '없음')}</p>`;
+        html = `<p class="text-xs text-slate-600">최근 회고: ${escapeHtml(s.latestReflection || '아직 제출된 일별 기록이 없습니다.')}</p>`;
       }
       document.getElementById('teacher-detail-content').innerHTML = html;
       document.getElementById('teacher-detail-panel').classList.remove('hidden');
     }
 
     async function generateAiFeedback() {
-      if (!teacherState.selectedStudent) return;
+      const s = teacherState.selectedStudent;
+      if (!s) return;
       if (teacherState.localPreview) { showToast('AI 맞춤 피드백은 Google Sheets 연동 후 사용할 수 있습니다.', 'warn'); return; }
       const btn = document.getElementById('btn-ai-feedback');
       const statusEl = document.getElementById('teacher-ai-status');
-      btn.disabled = true; btn.textContent = 'AI 분석 중...';
-      statusEl.textContent = '학생의 실천 기록과 회고를 분석 중입니다...';
+      const praisePct = Number(document.getElementById('tone-praise').value);
+      const encouragePct = Number(document.getElementById('tone-encourage').value);
+      const scoldPct = Number(document.getElementById('tone-scold').value);
+
+      btn.disabled = true; btn.textContent = 'AI 작성 중...';
+      statusEl.textContent = `칭찬 ${praisePct}% · 격려 ${encouragePct}% · 야단침 ${scoldPct}% 비율로 분석 중...`;
       try {
         const res = await callGasApi('teacherGenerateFeedback', {
           pinHash: teacherState.pinHash,
-          studentId: teacherState.selectedStudent.studentId,
-          studentName: teacherState.selectedStudent.studentName,
-          style: document.getElementById('teacher-ai-style').value,
+          studentId: s.studentId, studentName: s.studentName,
+          praisePct, encouragePct, scoldPct,
           teacherNote: document.getElementById('teacher-ai-note').value.trim()
         });
         document.getElementById('teacher-fb-input').value = res.feedback || '';
-        statusEl.textContent = 'AI 초안 완료 · 확인 후 저장하세요.';
-        showToast('AI 맞춤 피드백 초안을 작성했습니다.', 'success');
+        document.getElementById('teacher-checked-checkbox').checked = true;
+        statusEl.textContent = 'AI 초안 완료 · 확인 후 [확인 저장 및 학생에게 전송]을 누르세요.';
+        showToast('비율 맞춤 AI 피드백을 생성했습니다.', 'success');
       } catch (err) {
         statusEl.textContent = '';
         showToast(err.message, 'error');
-      } finally { btn.disabled = false; btn.textContent = 'AI 맞춤 피드백 작성'; }
+      } finally { btn.disabled = false; btn.textContent = '비율대로 AI 피드백 자동 생성'; }
     }
 
     async function saveTeacherFeedback() {
       const s = teacherState.selectedStudent;
       if (!s) return;
       const text = document.getElementById('teacher-fb-input').value.trim();
+      const teacherChecked = document.getElementById('teacher-checked-checkbox').checked;
       try {
         if (teacherState.localPreview && s._localKey) {
-          const d = loadProfileByKey(s._localKey);
-          if (d) {
-            d.teacherFeedback = { text, updatedAt: new Date().toLocaleString('ko-KR') };
-            localStorage.setItem(s._localKey, JSON.stringify(d));
-            if (s._localKey === activeStorageKey) { appData = d; renderAll(); }
-          }
+          const d = loadProfileByKey(s._localKey) || createEmptyData(s.studentId, s.studentName, s.className, '', '', s.nickname);
+          d.teacherFeedback = { text, updatedAt: new Date().toLocaleString('ko-KR') };
+          d.teacherChecked = teacherChecked;
+          localStorage.setItem(s._localKey, JSON.stringify(d));
+          if (s._localKey === activeStorageKey) { appData = d; renderAll(); }
         } else {
-          await callGasApi('teacherSaveFeedback', { pinHash: teacherState.pinHash, studentId: s.studentId, studentName: s.studentName, feedback: text });
+          await callGasApi('teacherSaveFeedback', {
+            pinHash: teacherState.pinHash, studentId: s.studentId, studentName: s.studentName,
+            feedback: text, teacherChecked
+          });
         }
-        showToast('피드백을 저장했습니다.', 'success');
-        await refreshTeacherList();
+        showToast('확인 상태와 피드백을 저장하여 학생에게 전달했습니다.', 'success');
+        await refreshTeacherAll();
       } catch (err) { showToast(err.message, 'error'); }
     }
 
+    // ==================== 교사 학생 등록 & 별명 관리 ====================
+    async function saveRosterEntries(entries) {
+      if (!entries.length) { showToast('등록할 학번과 이름을 입력해 주세요.', 'warn'); return; }
+      if (teacherState.localPreview) {
+        const list = getLocalRoster();
+        const used = new Set(list.map((r) => r.nickname).filter(Boolean));
+        for (const e of entries) {
+          const idx = list.findIndex((r) => r.studentId === e.studentId && r.studentName === e.studentName);
+          const nick = e.nickname || (idx >= 0 ? list[idx].nickname : '') || generateLocalNickname(used);
+          used.add(nick);
+          const rec = { studentId: e.studentId, studentName: e.studentName, className: e.className || '', nickname: nick };
+          if (idx >= 0) list[idx] = rec; else list.push(rec);
+        }
+        saveLocalRoster(list);
+        await refreshTeacherAll();
+        showToast(`${entries.length}명 등록(별명 자동 생성) 완료!`, 'success');
+        return;
+      }
+      try {
+        const res = await callGasApi('teacherSaveRoster', { pinHash: teacherState.pinHash, entries });
+        await refreshTeacherAll();
+        showToast(`신규 ${res.added}명 · 수정 ${res.updated}명 저장 완료!`, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function handleAddSingleRoster(e) {
+      e.preventDefault();
+      const entry = {
+        studentId: document.getElementById('roster-id').value.trim(),
+        studentName: document.getElementById('roster-name').value.trim(),
+        className: document.getElementById('roster-class').value.trim(),
+        nickname: document.getElementById('roster-nick').value.trim()
+      };
+      await saveRosterEntries([entry]);
+      document.getElementById('roster-id').value = '';
+      document.getElementById('roster-name').value = '';
+      document.getElementById('roster-nick').value = '';
+    }
+
+    async function handleBulkRosterAdd() {
+      const raw = document.getElementById('roster-bulk-input').value.trim();
+      if (!raw) return;
+      const entries = [];
+      for (const line of raw.split(/\r?\n/)) {
+        const parts = line.trim().split(/[\s,\t]+/).filter(Boolean);
+        if (parts.length >= 2) entries.push({ studentId: parts[0], studentName: parts[1], className: parts[2] || '', nickname: '' });
+      }
+      await saveRosterEntries(entries);
+      document.getElementById('roster-bulk-input').value = '';
+    }
+
+    function renderRosterTable() {
+      const tbody = document.getElementById('teacher-roster-tbody');
+      if (!teacherState.roster.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">등록된 학생 명단이 없습니다. 위에서 학생을 추가하면 별명이 자동 생성됩니다.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = teacherState.roster.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold">${escapeHtml(r.studentId)}</td>
+          <td class="px-3 py-2 font-bold">${escapeHtml(r.studentName)}</td>
+          <td class="px-3 py-2 text-slate-600">${escapeHtml(r.className || '-')}</td>
+          <td class="px-3 py-2 font-extrabold text-emerald-800">${escapeHtml(r.nickname || '-')}</td>
+          <td class="px-3 py-2 text-center space-x-1">
+            <button type="button" onclick="regenRosterNick(${i})" class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-xs font-bold">별명 변경</button>
+            <button type="button" onclick="deleteRosterByIndex(${i})" class="px-2 py-1 rounded bg-white border border-rose-300 text-rose-700 text-xs font-bold">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function regenRosterNick(idx) {
+      const r = teacherState.roster[idx];
+      if (!r) return;
+      const used = new Set(teacherState.roster.map((x) => x.nickname));
+      const nextNick = prompt('새 별명을 입력하거나 확인을 눌러 자동 변경하세요:', generateLocalNickname(used));
+      if (!nextNick || !nextNick.trim()) return;
+      await saveRosterEntries([{ studentId: r.studentId, studentName: r.studentName, className: r.className, nickname: nextNick.trim() }]);
+    }
+
+    async function deleteRosterByIndex(idx) {
+      const r = teacherState.roster[idx];
+      if (!r || !confirm(`${r.studentId} ${r.studentName} 학생을 명단에서 삭제할까요?`)) return;
+      if (teacherState.localPreview) {
+        saveLocalRoster(getLocalRoster().filter((x) => !(x.studentId === r.studentId && x.studentName === r.studentName)));
+        await refreshTeacherAll();
+        return;
+      }
+      try {
+        await callGasApi('teacherDeleteRoster', { pinHash: teacherState.pinHash, studentId: r.studentId, studentName: r.studentName });
+        await refreshTeacherAll();
+        showToast('명단에서 삭제했습니다.', 'info');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function renderTeacherRanking() {
+      const wrap = document.getElementById('teacher-ranking-list');
+      const sorted = [...teacherState.students].sort((a, b) => (b.totalRate - a.totalRate) || (b.currentStreak - a.currentStreak) || (b.doneCount - a.doneCount));
+      if (!sorted.length) { wrap.innerHTML = '<p class="text-sm text-slate-500">랭킹에 표시할 학생이 없습니다.</p>'; return; }
+      wrap.innerHTML = sorted.map((s, i) => `
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-extrabold ${i < 3 ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-800'}">${i + 1}</span>
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">${escapeHtml(s.nickname || '별명 미배정')} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(s.studentId)} ${escapeHtml(s.studentName)})</span></div>
+              <div class="text-xs text-slate-600">이번 주 ${s.weekRate}% · 연속 ${s.currentStreak}일 · 완료 ${s.doneCount}/${s.totalCount}건</div>
+            </div>
+          </div>
+          <div class="text-lg font-extrabold text-slate-900">${s.totalRate}%</div>
+        </div>
+      `).join('');
+    }
+
     function exportTeacherCSV() {
-      const rows = [['학번', '이름', '전체달성률(%)', '이번주(%)', '연속일', '완료', '부분', '미완료', '피드백', '제출시각']];
-      for (const s of teacherState.students) rows.push([s.studentId, s.studentName, s.totalRate, s.weekRate, s.currentStreak, s.doneCount, s.partialCount, s.pendingCount, s.teacherFeedback, s.submittedAt]);
+      const rows = [['학번', '이름', '별명', '전체달성률(%)', '이번주(%)', '연속일', '완료', '부분', '미완료', '교사확인', '피드백', '제출시각']];
+      for (const s of teacherState.students) rows.push([s.studentId, s.studentName, s.nickname || '', s.totalRate, s.weekRate, s.currentStreak, s.doneCount, s.partialCount, s.pendingCount, s.teacherChecked ? '확인함' : '미확인', s.teacherFeedback, s.submittedAt]);
       downloadBlob('\uFEFF' + rows.map((r) => r.map(csvEscape).join(',')).join('\r\n'), `학급_방학점검_${getTodayStr().replace(/-/g, '')}.csv`, 'text/csv;charset=utf-8');
     }
 
@@ -2142,6 +2497,7 @@
       switchStudentTab('daily');
       renderAll();
       await detectConnectionMode();
+      await refreshRanking();
     }
 
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden')); });
