@@ -51,7 +51,7 @@
       <section id="student-login-card" class="max-w-md mx-auto my-6 bg-white border-2 border-slate-800 rounded-xl p-6 space-y-4 shadow-sm">
         <div class="text-center space-y-1">
           <h2 class="text-xl font-extrabold text-slate-900">학생 로그인</h2>
-          <p class="text-xs sm:text-sm text-slate-600">선생님이 등록한 학번과 이름을 입력해 나의 학습 계획표를 여세요.</p>
+          <p class="text-xs sm:text-sm text-slate-600">학번과 비밀번호를 입력하세요.<br/><strong>최초 임시 비밀번호는 본인 학번</strong>입니다.</p>
         </div>
         <form onsubmit="handleStudentLogin(event)" class="space-y-3">
           <div>
@@ -59,15 +59,16 @@
             <input type="text" id="login-student-id" required maxlength="20" autocomplete="off" placeholder="예: 20301" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label for="login-student-name" class="block text-xs font-extrabold text-slate-700 mb-1">이름</label>
-            <input type="text" id="login-student-name" required maxlength="20" autocomplete="off" placeholder="예: 김민수" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
+            <label for="login-student-pw" class="block text-xs font-extrabold text-slate-700 mb-1">비밀번호 (최초 로그인 시 학번 입력)</label>
+            <input type="password" id="login-student-pw" required maxlength="40" autocomplete="off" placeholder="임시 비밀번호 = 학번" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-base font-bold focus:border-slate-900 focus:outline-none" />
           </div>
           <button type="submit" id="btn-student-login" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-base font-extrabold transition">
             학생 로그인
           </button>
         </form>
+        <p class="text-[11px] text-center text-slate-500">비밀번호를 잊어버린 경우 선생님께 비번 초기화를 요청하세요.</p>
         <div id="student-login-recent-wrap" class="hidden pt-3 border-t border-slate-200 space-y-1.5">
-          <div class="text-xs font-bold text-slate-600">최근 이 기기에서 로그인한 학생 (클릭 시 자동 입력)</div>
+          <div class="text-xs font-bold text-slate-600">최근 이 기기에서 로그인한 학번 (클릭 시 자동 입력)</div>
           <div id="student-login-recent-list" class="flex flex-wrap gap-1.5"></div>
         </div>
       </section>
@@ -93,6 +94,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openModal('modal-profile')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs sm:text-sm font-bold text-slate-900">방학 기간·정보</button>
             <button type="button" onclick="openModal('modal-goals')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs sm:text-sm font-bold text-white">목표·규칙 수정</button>
+            <button type="button" onclick="openChangePasswordModal(false)" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-400 text-xs sm:text-sm font-bold text-slate-900">비번 변경</button>
             <button type="button" onclick="studentLogout()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs sm:text-sm font-bold text-slate-800">로그아웃</button>
           </div>
         </div>
@@ -572,8 +574,8 @@
         <div id="tview-roster" class="hidden space-y-4">
           <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
             <div class="border-b border-slate-200 pb-2.5">
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학생 등록 (별명 자동 생성)</h3>
-              <p class="text-xs text-slate-600 mt-0.5">교사가 등록한 학생은 학번·이름으로 로그인하여 자동 배정된 별명으로 학습 랭킹에 참여합니다.</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학생 등록 (별명 자동 생성 · 초기 임시비번 = 학번)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">등록된 학생은 학번과 임시비번(학번)으로 로그인 후 본인 비밀번호로 변경합니다. 분실 시 아래 [비번 초기화]로 학번으로 되돌릴 수 있습니다.</p>
             </div>
 
             <!-- 개별 1명 등록 -->
@@ -603,6 +605,7 @@
                     <th class="px-3 py-2.5">이름</th>
                     <th class="px-3 py-2.5">학년·반</th>
                     <th class="px-3 py-2.5">자동 생성 별명</th>
+                    <th class="px-3 py-2.5 text-center">비번 상태</th>
                     <th class="px-3 py-2.5 text-center">관리</th>
                   </tr>
                 </thead>
@@ -785,6 +788,37 @@
     </div>
   </div>
 
+  <!-- 모달 6: 학생 비밀번호 변경 (임시비번 로그인 시 자동 표시) -->
+  <div id="modal-change-pw" class="modal-overlay hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-900 rounded-xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h3 class="text-lg font-extrabold text-slate-900">비밀번호 변경</h3>
+        <button type="button" id="btn-close-pw-modal" onclick="closeModal('modal-change-pw')" class="px-2.5 py-1 rounded bg-slate-100 text-sm font-bold">닫기</button>
+      </div>
+      <div id="pw-change-notice" class="bg-amber-50 border border-amber-500 rounded-lg p-3 text-xs sm:text-sm font-bold text-amber-950">
+        임시 비밀번호(학번)로 로그인했습니다. 안전한 사용을 위해 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경해 주세요.
+      </div>
+      <form onsubmit="handleStudentChangePassword(event)" class="space-y-3">
+        <div id="pw-current-wrap">
+          <label for="pw-current-input" class="block text-xs font-extrabold text-slate-700 mb-1">현재 비밀번호</label>
+          <input type="password" id="pw-current-input" maxlength="40" autocomplete="off" placeholder="현재 비밀번호 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+        </div>
+        <div>
+          <label for="pw-new-input" class="block text-xs font-extrabold text-slate-700 mb-1">새 비밀번호 (4자 이상 · 학번과 다르게)</label>
+          <input type="password" id="pw-new-input" required minlength="4" maxlength="40" autocomplete="off" placeholder="새 비밀번호 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+        </div>
+        <div>
+          <label for="pw-confirm-input" class="block text-xs font-extrabold text-slate-700 mb-1">새 비밀번호 확인</label>
+          <input type="password" id="pw-confirm-input" required minlength="4" maxlength="40" autocomplete="off" placeholder="새 비밀번호 다시 입력" class="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="btn-cancel-pw-modal" onclick="closeModal('modal-change-pw')" class="px-4 py-2 rounded-lg border-2 border-slate-300 font-bold text-sm">취소</button>
+          <button type="submit" id="btn-submit-pw-change" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">비밀번호 변경 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     'use strict';
 
@@ -834,6 +868,8 @@
     let studentTab = 'daily';
     let teacherTab = 'inspect';
     let studentLoggedIn = false;
+    let currentStudentPwHash = '';
+    let pwChangeForced = false;
     let selectedRoutineDays = new Set([1, 3, 5]);
     let activePlanType = 'book';
     let publicRanking = [];
@@ -1407,7 +1443,7 @@
         } else {
           wrap.classList.add('hidden');
         }
-        document.getElementById('header-sub').textContent = '학번과 이름을 입력해 학생 로그인을 진행하세요.';
+        document.getElementById('header-sub').textContent = '학번과 비밀번호(최초 임시비번 = 학번)로 로그인하세요.';
         setTimeout(() => document.getElementById('login-student-id').focus(), 60);
       }
     }
@@ -1417,66 +1453,130 @@
       const target = list[idx];
       if (!target) return;
       document.getElementById('login-student-id').value = target.studentId;
-      document.getElementById('login-student-name').value = target.studentName;
+      document.getElementById('login-student-pw').focus();
     }
 
     function studentLogout() {
       studentLoggedIn = false;
+      currentStudentPwHash = '';
+      pwChangeForced = false;
       document.getElementById('login-student-id').value = '';
-      document.getElementById('login-student-name').value = '';
+      document.getElementById('login-student-pw').value = '';
+      closeModal('modal-change-pw');
       renderStudentLoginView();
+    }
+
+    function openChangePasswordModal(forced) {
+      pwChangeForced = Boolean(forced);
+      document.getElementById('pw-current-input').value = '';
+      document.getElementById('pw-new-input').value = '';
+      document.getElementById('pw-confirm-input').value = '';
+      document.getElementById('pw-current-wrap').classList.toggle('hidden', pwChangeForced);
+      document.getElementById('btn-close-pw-modal').classList.toggle('hidden', pwChangeForced);
+      document.getElementById('btn-cancel-pw-modal').classList.toggle('hidden', pwChangeForced);
+      document.getElementById('pw-change-notice').textContent = pwChangeForced
+        ? '임시 비밀번호(학번)로 로그인했습니다. 본인만의 새 비밀번호(4자 이상, 학번과 다른 값)로 변경한 뒤 이용해 주세요.'
+        : '현재 비밀번호를 확인한 뒤 새 비밀번호(4자 이상, 학번과 다른 값)로 변경합니다.';
+      document.getElementById('modal-change-pw').classList.remove('hidden');
+      setTimeout(() => document.getElementById(pwChangeForced ? 'pw-new-input' : 'pw-current-input').focus(), 60);
+    }
+
+    async function handleStudentChangePassword(e) {
+      e.preventDefault();
+      const studentId = appData.profile.studentId;
+      const newPw = document.getElementById('pw-new-input').value.trim();
+      const confirmPw = document.getElementById('pw-confirm-input').value.trim();
+      if (newPw.length < 4) { showToast('새 비밀번호는 4자 이상 입력해 주세요.', 'warn'); return; }
+      if (newPw === studentId) { showToast('새 비밀번호는 임시 비밀번호(학번)와 다르게 설정해 주세요.', 'warn'); return; }
+      if (newPw !== confirmPw) { showToast('새 비밀번호 확인이 일치하지 않습니다.', 'warn'); return; }
+
+      const curHash = pwChangeForced
+        ? currentStudentPwHash
+        : await sha256Hex(document.getElementById('pw-current-input').value.trim());
+      const newHash = await sha256Hex(newPw);
+
+      const btn = document.getElementById('btn-submit-pw-change');
+      btn.disabled = true; btn.textContent = '변경 중...';
+      try {
+        if (connState.mode !== 'local' || connState.gasUrl) {
+          await callGasApi('studentChangePassword', {
+            studentId,
+            currentPasswordHash: curHash,
+            newPasswordHash: newHash
+          });
+        } else {
+          const roster = getLocalRoster();
+          const idx = roster.findIndex((r) => r.studentId === studentId);
+          if (idx < 0) throw new Error('등록되지 않은 학번입니다.');
+          const expected = roster[idx].pwHash || await sha256Hex(studentId);
+          if (curHash !== expected) throw new Error('현재 비밀번호가 일치하지 않습니다.');
+          roster[idx].pwHash = newHash;
+          roster[idx].isTempPassword = false;
+          saveLocalRoster(roster);
+        }
+        currentStudentPwHash = newHash;
+        pwChangeForced = false;
+        closeModal('modal-change-pw');
+        showToast('비밀번호가 안전하게 변경되었습니다.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '비밀번호 변경 저장';
+      }
     }
 
     async function handleStudentLogin(e) {
       e.preventDefault();
       const studentId = document.getElementById('login-student-id').value.trim();
-      const studentName = document.getElementById('login-student-name').value.trim();
-      if (!studentId || !studentName) return;
+      const rawPw = document.getElementById('login-student-pw').value.trim();
+      if (!studentId || !rawPw) return;
 
       const btn = document.getElementById('btn-student-login');
       btn.disabled = true; btn.textContent = '로그인 확인 중...';
       try {
-        let verifiedNick = '';
-        let verifiedClass = '';
+        const passwordHash = await sha256Hex(rawPw);
+        let stInfo = null;
+        let mustChangePassword = false;
         let verifiedFb = null;
         let verifiedChecked = false;
+        let serverSnapJson = '';
 
         if (connState.mode !== 'local' || connState.gasUrl) {
-          const res = await callGasApi('studentVerify', { studentId, studentName });
-          if (res.rosterActive && !res.registered) {
-            showToast('등록되지 않은 학번·이름입니다. 선생님께 학생 등록을 요청해 주세요.', 'error');
-            return;
-          }
-          if (res.student) {
-            verifiedNick = res.student.nickname || '';
-            verifiedClass = res.student.className || '';
-          }
+          const res = await callGasApi('studentLogin', { studentId, passwordHash });
+          stInfo = res.student;
+          mustChangePassword = Boolean(res.mustChangePassword);
           if (res.teacherFeedback) verifiedFb = res.teacherFeedback;
           verifiedChecked = Boolean(res.teacherChecked);
+          serverSnapJson = res.snapshotJson || '';
         } else {
           const localRoster = getLocalRoster();
-          if (localRoster.length > 0) {
-            const found = localRoster.find((r) => r.studentId === studentId && r.studentName === studentName);
-            if (!found) {
-              showToast('교사가 등록한 명단에 없는 학번·이름입니다.', 'error');
-              return;
-            }
-            verifiedNick = found.nickname || '';
-            verifiedClass = found.className || '';
+          if (!localRoster.length) {
+            throw new Error('먼저 [교사 모드 > 학생 등록·별명 관리]에서 학생을 등록해 주세요.');
           }
+          const found = localRoster.find((r) => r.studentId === studentId);
+          if (!found) throw new Error('등록되지 않은 학번입니다.');
+          const expectedHash = found.pwHash || await sha256Hex(found.studentId);
+          if (passwordHash !== expectedHash) {
+            throw new Error('비밀번호가 일치하지 않습니다. (임시비번은 학번입니다.)');
+          }
+          stInfo = found;
+          mustChangePassword = found.isTempPassword !== false;
         }
 
-        const key = makeProfileKey(studentId, studentName);
-        const existing = loadProfileByKey(key);
+        const key = makeProfileKey(stInfo.studentId, stInfo.studentName);
+        let loaded = loadProfileByKey(key);
+        if (!loaded && serverSnapJson) {
+          try { loaded = ensureDataIntegrity(JSON.parse(serverSnapJson)); } catch {}
+        }
         activeStorageKey = key;
-        if (existing) {
-          appData = existing;
-          appData.profile.studentId = studentId;
-          appData.profile.studentName = studentName;
-          if (verifiedNick) appData.profile.nickname = verifiedNick;
-          if (verifiedClass && !appData.profile.className) appData.profile.className = verifiedClass;
+        if (loaded) {
+          appData = loaded;
+          appData.profile.studentId = stInfo.studentId;
+          appData.profile.studentName = stInfo.studentName;
+          if (stInfo.nickname) appData.profile.nickname = stInfo.nickname;
+          if (stInfo.className && !appData.profile.className) appData.profile.className = stInfo.className;
         } else {
-          appData = createEmptyData(studentId, studentName, verifiedClass, '', '', verifiedNick);
+          appData = createEmptyData(stInfo.studentId, stInfo.studentName, stInfo.className || '', '', '', stInfo.nickname || '');
         }
         if (verifiedFb) appData.teacherFeedback = verifiedFb;
         appData.teacherChecked = verifiedChecked;
@@ -1486,12 +1586,19 @@
         document.getElementById('plan-start-date').value = appData.profile.startDate;
         document.getElementById('plan-end-date').value = appData.profile.endDate;
 
+        currentStudentPwHash = passwordHash;
         studentLoggedIn = true;
+        document.getElementById('login-student-pw').value = '';
         saveData();
         renderStudentLoginView();
         renderAll();
         await refreshRanking();
-        showToast(`${studentName} 학생 로그인 완료!${appData.profile.nickname ? ` (별명: ${appData.profile.nickname})` : ''}`, 'success');
+
+        if (mustChangePassword) {
+          openChangePasswordModal(true);
+        } else {
+          showToast(`${stInfo.studentName} 학생 로그인 완료!${appData.profile.nickname ? ` (별명: ${appData.profile.nickname})` : ''}`, 'success');
+        }
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
@@ -2563,7 +2670,10 @@
           const idx = list.findIndex((r) => r.studentId === e.studentId && r.studentName === e.studentName);
           const nick = e.nickname || (idx >= 0 ? list[idx].nickname : '') || generateLocalNickname(used);
           used.add(nick);
-          const rec = { studentId: e.studentId, studentName: e.studentName, className: e.className || '', nickname: nick };
+          const prev = idx >= 0 ? list[idx] : null;
+          const pwHash = (prev && prev.pwHash) || await sha256Hex(e.studentId);
+          const isTempPassword = prev && prev.pwHash ? (prev.isTempPassword !== false) : true;
+          const rec = { studentId: e.studentId, studentName: e.studentName, className: e.className || '', nickname: nick, pwHash, isTempPassword };
           if (idx >= 0) list[idx] = rec; else list.push(rec);
         }
         saveLocalRoster(list);
@@ -2607,21 +2717,51 @@
     function renderRosterTable() {
       const tbody = document.getElementById('teacher-roster-tbody');
       if (!teacherState.roster.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">등록된 학생 명단이 없습니다. 위에서 학생을 추가하면 별명이 자동 생성됩니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">등록된 학생 명단이 없습니다. 위에서 학생을 추가하면 별명과 임시비번(학번)이 자동 생성됩니다.</td></tr>';
         return;
       }
-      tbody.innerHTML = teacherState.roster.map((r, i) => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-bold">${escapeHtml(r.studentId)}</td>
-          <td class="px-3 py-2 font-bold">${escapeHtml(r.studentName)}</td>
-          <td class="px-3 py-2 text-slate-600">${escapeHtml(r.className || '-')}</td>
-          <td class="px-3 py-2 font-extrabold text-emerald-800">${escapeHtml(r.nickname || '-')}</td>
-          <td class="px-3 py-2 text-center space-x-1">
-            <button type="button" onclick="regenRosterNick(${i})" class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-xs font-bold">별명 변경</button>
-            <button type="button" onclick="deleteRosterByIndex(${i})" class="px-2 py-1 rounded bg-white border border-rose-300 text-rose-700 text-xs font-bold">삭제</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = teacherState.roster.map((r, i) => {
+        const isTemp = r.isTempPassword !== false;
+        const pwBadge = isTemp
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400 text-xs font-bold">임시비번</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-400 text-xs font-bold">변경완료</span>';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-bold">${escapeHtml(r.studentId)}</td>
+            <td class="px-3 py-2 font-bold">${escapeHtml(r.studentName)}</td>
+            <td class="px-3 py-2 text-slate-600">${escapeHtml(r.className || '-')}</td>
+            <td class="px-3 py-2 font-extrabold text-emerald-800">${escapeHtml(r.nickname || '-')}</td>
+            <td class="px-3 py-2 text-center">${pwBadge}</td>
+            <td class="px-3 py-2 text-center space-x-1 whitespace-nowrap">
+              <button type="button" onclick="resetStudentPwByIndex(${i})" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-500 text-amber-950 text-xs font-bold">비번 초기화</button>
+              <button type="button" onclick="regenRosterNick(${i})" class="px-2 py-1 rounded bg-slate-100 border border-slate-300 text-xs font-bold">별명</button>
+              <button type="button" onclick="deleteRosterByIndex(${i})" class="px-2 py-1 rounded bg-white border border-rose-300 text-rose-700 text-xs font-bold">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function resetStudentPwByIndex(idx) {
+      const r = teacherState.roster[idx];
+      if (!r || !confirm(`${r.studentId} ${r.studentName} 학생의 비밀번호를 임시비번(학번: ${r.studentId})으로 초기화할까요?`)) return;
+      if (teacherState.localPreview) {
+        const list = getLocalRoster();
+        const target = list.find((x) => x.studentId === r.studentId);
+        if (target) {
+          target.pwHash = await sha256Hex(r.studentId);
+          target.isTempPassword = true;
+          saveLocalRoster(list);
+        }
+        await refreshTeacherAll();
+        showToast(`${r.studentId} ${r.studentName} 학생 비번을 학번(${r.studentId})으로 초기화했습니다.`, 'success');
+        return;
+      }
+      try {
+        await callGasApi('teacherResetStudentPassword', { pinHash: teacherState.pinHash, studentId: r.studentId });
+        await refreshTeacherAll();
+        showToast(`${r.studentId} ${r.studentName} 학생 비번을 학번(${r.studentId})으로 초기화했습니다.`, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
     }
 
     async function regenRosterNick(idx) {
@@ -2691,8 +2831,20 @@
       renderStudentLoginView();
     }
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.add('hidden')); });
-    document.addEventListener('click', (e) => { if (e.target && e.target.classList && e.target.classList.contains('modal-overlay')) e.target.classList.add('hidden'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay').forEach((m) => {
+          if (m.id === 'modal-change-pw' && pwChangeForced) return;
+          m.classList.add('hidden');
+        });
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('modal-overlay')) {
+        if (e.target.id === 'modal-change-pw' && pwChangeForced) return;
+        e.target.classList.add('hidden');
+      }
+    });
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
