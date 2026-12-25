@@ -69,6 +69,9 @@
           <button type="button" id="btn-student-login" onclick="handleStudentLogin()" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition">
             학생 로그인
           </button>
+          <button type="button" onclick="openModal('modal-student-manual')" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold transition">
+            학생 사용 매뉴얼 보기
+          </button>
         </div>
         <p class="text-[11px] text-center text-slate-500">비밀번호를 잊어버린 경우 선생님께 비번 초기화를 요청하세요.</p>
         <div id="student-login-recent-wrap" class="hidden pt-2.5 border-t border-slate-200 space-y-1.5">
@@ -93,6 +96,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">핵심 목표 · 규칙</span>
           <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openModal('modal-student-manual')" class="px-2.5 py-1 rounded-md bg-blue-50 hover:bg-blue-100 border border-blue-400 text-xs font-extrabold text-blue-900">사용 매뉴얼</button>
             <button type="button" onclick="openModal('modal-profile')" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-900">기간·정보</button>
             <button type="button" onclick="openModal('modal-goals')" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white">목표 수정</button>
             <button type="button" onclick="openChangePasswordModal(false)" class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-400 text-xs font-bold text-slate-900">비번 변경</button>
@@ -847,6 +851,106 @@
           <button type="button" id="btn-cancel-pw-modal" onclick="closeModal('modal-change-pw')" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-xs">나중에</button>
           <button type="button" id="btn-submit-pw-change" onclick="handleStudentChangePassword()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs">변경 저장</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 7: 학생 사용 매뉴얼 -->
+  <div id="modal-student-manual" class="modal-overlay hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white border-2 border-slate-900 rounded-xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold">학생 사용 매뉴얼</h3>
+          <p class="text-[11px] text-slate-300">방학 자기주도학습 계획표 · 실천 점검 안내서</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="printStudentManual()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">인쇄</button>
+          <button type="button" onclick="closeModal('modal-student-manual')" class="px-2.5 py-1 rounded bg-white text-slate-900 text-xs font-extrabold">닫기</button>
+        </div>
+      </div>
+
+      <div id="student-manual-body" class="p-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+        <!-- 한눈에 보는 매일 순서 -->
+        <div class="bg-slate-900 text-white rounded-lg p-3 space-y-1.5">
+          <div class="text-xs font-extrabold text-emerald-300">매일 실천 3단계 요약</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
+            <div class="bg-slate-800 rounded p-2"><strong class="text-white">① 공부 & 체크</strong><br />일간 점검에서 0·25·50·75·100% 체크</div>
+            <div class="bg-slate-800 rounded p-2"><strong class="text-white">② 회고 & 이월</strong><br />한 줄 회고 작성 · 미완료는 내일로 미루기</div>
+            <div class="bg-slate-800 rounded p-2"><strong class="text-white">③ 제출 & 확인</strong><br />하단 [선생님께 제출하기] · 피드백에 메모</div>
+          </div>
+        </div>
+
+        <!-- 1. 로그인 및 비밀번호 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">1. 처음 로그인 및 비밀번호 변경</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li><strong>학번</strong>과 <strong>임시 비밀번호(처음에는 본인 학번과 동일)</strong>를 입력해 로그인합니다.</li>
+            <li>최초 로그인 시 <strong>비밀번호 변경 창</strong>이 열리면, 본인만 아는 새 비밀번호(4자 이상, 학번과 다른 값)로 변경하세요.</li>
+            <li>이후에도 상단 <strong>[비번 변경]</strong> 버튼으로 언제든 바꿀 수 있으며, 비밀번호를 잊어버리면 선생님께 초기화를 요청하세요.</li>
+          </ul>
+        </div>
+
+        <!-- 2. 기본 정보·목표·규칙 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">2. 방학 기간 · 핵심 목표 · 공부 규칙 설정</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li>상단 <strong>[기간·정보]</strong>에서 방학 시작일과 종료일을 입력하면 전체 날짜 계획표가 자동 생성됩니다.</li>
+            <li><strong>[목표 수정]</strong>에서 다음 학기 핵심 목표(1~3개)와 나만의 공부 규칙을 입력해 상단에 고정하세요.</li>
+            <li>상단 검은색 배너에는 <strong>일주일마다 바뀌는 멘탈 명언</strong>과 나에게 배정된 <strong>별명</strong>이 표시됩니다.</li>
+          </ul>
+        </div>
+
+        <!-- 3. 주간·자동 계획 세우기 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">3. 교재 · 인강 · 영어 단어 일별 자동 계획 ([주간·자동 계획] 탭)</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li><strong>요일별 학습량 비중</strong>을 합계 <strong>100%</strong>로 설정합니다. (일요일은 <strong>밀린 공부 해치우기</strong>를 위해 반드시 <strong>50% 미만</strong>으로 설정 · <strong>[자동 100% 맞춤]</strong> 버튼 활용)</li>
+            <li>과목(국어·영어·수학·탐구·수능대비 등)을 고른 뒤 학습 방식을 선택하세요.
+              <div class="mt-1 pl-3 text-xs text-slate-600 space-y-0.5">
+                <div>· <strong>교재 활용</strong>: 교재 이름 + 시작 페이지 ~ 완료 페이지 입력 → 일별 페이지 자동 배분</div>
+                <div>· <strong>인강 활용</strong>: 인강 이름 + 시작 강의 ~ 완료 강의 입력 → 일별 강 수 자동 배분</div>
+                <div>· <strong>단어 학습(영어 선택 시)</strong>: 단어장 이름 + 암기할 총 단어 수 입력 → 일별 단어 수 자동 배분</div>
+              </div>
+            </li>
+            <li>과목별로 교재·인강을 여러 개 추가할 수 있으며, 매주 반복되는 공부는 상단 <strong>[+ 루틴 등록]</strong>으로 요일별 일괄 등록이 가능합니다.</li>
+          </ul>
+        </div>
+
+        <!-- 4. 일간 실천 점검 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">4. 매일 실천 점검 · 수정 · 내일로 미루기 ([일간 점검] 탭)</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li>자동 생성된 계획이라도 항목 우측 <strong>[수정]</strong> 버튼으로 분량·시간을 직접 고치거나 <strong>[삭제]</strong>할 수 있고, 상단 입력칸에서 하루 계획을 바로 추가할 수 있습니다.</li>
+            <li>공부한 만큼 <strong>[미완료 / 25% / 50% / 75% / 완료]</strong> 5단계 버튼을 한 번 눌러 기록합니다.</li>
+            <li>완료하지 못한 항목은 <strong>미완료 사유</strong>(시간 부족, 난이도 높음 등)를 선택하고, <strong>[내일로]</strong> 또는 <strong>[미완료 내일로 미루기]</strong> 버튼으로 다음 날 계획표에 복사해 이어서 공부하세요.</li>
+            <li>공부가 끝나면 <strong>오늘의 한 줄 회고</strong>를 꼭 남겨주세요. (선생님 피드백 작성에 반영됩니다.)</li>
+          </ul>
+        </div>
+
+        <!-- 5. 제출 및 피드백·학생 메모 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">5. 선생님께 제출 및 피드백 · 학생 메모 작성</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li>하루 점검을 마친 뒤 화면 맨 아래 초록색 <strong>[선생님께 제출하기]</strong> 버튼을 눌러 제출합니다. (하루에 여러 번 눌러도 최신 내용으로 업데이트됩니다.)</li>
+            <li>선생님이 확인하시면 상단 <strong>선생님 점검 및 피드백</strong> 카드에 <strong>선생님 확인 완료</strong> 표시와 피드백이 나타납니다. (새 피드백 확인 시 우측 <strong>[새로고침]</strong> 클릭)</li>
+            <li>피드백 아래 <strong>학생 메모</strong> 칸에 다짐이나 질문을 적고 <strong>[메모 저장]</strong>을 누르면 선생님도 바로 확인할 수 있습니다.</li>
+            <li>맨 아래 <strong>피드백 리스트</strong>(예: <code>2026.12.23(1)</code>)에서 날짜를 클릭하면 과거 피드백과 내가 쓴 메모를 다시 볼 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <!-- 6. 현황·별명 랭킹·백업 -->
+        <div class="border border-slate-300 rounded-lg p-3 space-y-1">
+          <h4 class="font-extrabold text-slate-900">6. 현황 · 별명 랭킹 · 백업 ([현황·랭킹·백업] 탭)</h4>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li><strong>학급 학습 실천 랭킹</strong>: 실명 대신 배정된 <strong>별명</strong>으로 친구들과 달성률·연속 실천일 순위를 확인합니다.</li>
+            <li><strong>과목별 현황 · 방학 달력</strong>: 과목별 달성률과 날짜별 실천 색상을 한눈에 확인하고, 날짜 칸을 눌러 바로 이동할 수 있습니다.</li>
+            <li><strong>백업 및 인쇄</strong>: 기기를 바꾸거나 기록을 보관할 때 <strong>[JSON 백업 저장/불러오기]</strong>, <strong>[CSV(엑셀)]</strong>, <strong>[A4 인쇄 리포트]</strong>를 활용하세요.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" onclick="closeModal('modal-student-manual')" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">확인했습니다</button>
       </div>
     </div>
   </div>
@@ -2463,6 +2567,21 @@
             <div class="min-h-[40px]">${escapeHtml((appData.teacherFeedback && appData.teacherFeedback.text) || '')}</div>
             <div class="flex justify-end gap-8 pt-2 border-t border-slate-300 font-bold"><span>학생 확인: ____________ (인)</span><span>교사 확인: ____________ (인)</span></div>
           </div>
+        </div>
+      `;
+      setTimeout(() => window.print(), 100);
+    }
+
+    function printStudentManual() {
+      const body = document.getElementById('student-manual-body');
+      if (!body) return;
+      document.getElementById('print-report-root').innerHTML = `
+        <div class="text-xs text-slate-900 space-y-3">
+          <div class="border-b-2 border-slate-900 pb-2">
+            <h1 class="text-lg font-extrabold">방학 자기주도학습 계획표 · 학생 사용 매뉴얼</h1>
+            <p class="text-[11px] text-slate-600">출력일: ${getTodayStr()}</p>
+          </div>
+          ${body.innerHTML}
         </div>
       `;
       setTimeout(() => window.print(), 100);
