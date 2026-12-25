@@ -448,10 +448,9 @@
 
       <!-- 교사 대시보드 본문 -->
       <div id="teacher-dashboard-box" class="hidden space-y-3.5">
-        <!-- 교사 내부 탭 -->
+        <!-- 교사 내부 탭 (3개) -->
         <nav class="inline-flex flex-wrap bg-white border border-slate-300 rounded-lg p-0.5">
           <button type="button" id="ttab-inspect" onclick="switchTeacherTab('inspect')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 점검·피드백</button>
-          <button type="button" id="ttab-feedbacks" onclick="switchTeacherTab('feedbacks')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">피드백 리스트 (<span id="teacher-all-fb-count">0</span>)</button>
           <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 등록·별명</button>
           <button type="button" id="ttab-ranking" onclick="switchTeacherTab('ranking')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">별명 랭킹</button>
         </nav>
@@ -587,40 +586,20 @@
                 </button>
               </div>
 
-              <!-- 교사도 함께 보는 저장된 피드백 및 학생 메모 이력 (날짜 리스트 + 메모 유무 체크) -->
+              <!-- 학생 피드백 밑 날짜 리스트 (1줄씩 · 5개 초과 시 스크롤 · 메모 유무 체크) -->
               <div class="pt-3 border-t border-slate-200 space-y-2">
                 <div class="flex items-center justify-between">
-                  <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">피드백 날짜 리스트 (클릭 시 내용·학생 메모 표시)</h4>
-                  <span id="teacher-fb-history-count" class="text-xs font-bold text-slate-500">0건</span>
+                  <h4 class="text-xs font-extrabold text-slate-800">피드백 리스트 (클릭 시 내용·학생 메모 보기)</h4>
+                  <span id="teacher-fb-history-count" class="text-[11px] font-bold text-slate-500">0건</span>
                 </div>
-                <div id="teacher-feedback-history-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                <div id="teacher-feedback-history-list" class="space-y-1 max-h-[168px] overflow-y-auto pr-0.5"></div>
+                <div id="teacher-feedback-selected-detail" class="hidden"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- [교사 탭 2] 피드백 전체 리스트 (날짜 리스트 + 학생 메모 유무 체크 + 클릭 시 펼침) -->
-        <div id="tview-feedbacks" class="hidden space-y-3">
-          <div class="bg-white border border-slate-300 rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-              <div>
-                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">전체 학생 피드백 날짜 리스트</h3>
-                <p class="text-xs text-slate-600">날짜별 피드백과 학생 메모 여부를 확인하고, 항목을 클릭하면 피드백과 학생 메모가 펼쳐집니다.</p>
-              </div>
-              <button type="button" onclick="refreshTeacherAll()" class="px-2.5 py-1.5 rounded-md bg-slate-900 text-white text-xs font-bold">새로고침</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="teacher-all-fb-search" oninput="renderTeacherAllFeedbackList()" placeholder="학번·이름·날짜·메모 검색" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold" />
-              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="teacher-all-fb-memo-only" onchange="renderTeacherAllFeedbackList()" class="w-4 h-4 accent-emerald-700" />
-                메모 있는 항목만
-              </label>
-            </div>
-            <div id="teacher-all-feedback-list" class="space-y-1.5"></div>
-          </div>
-        </div>
-
-        <!-- [교사 탭 3] 학생 명단 등록 및 별명 자동 생성 -->
+        <!-- [교사 탭 2] 학생 명단 등록 및 별명 자동 생성 -->
         <div id="tview-roster" class="hidden space-y-4">
           <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
             <div class="border-b border-slate-200 pb-2.5">
@@ -917,11 +896,10 @@
     let activePlanType = 'book';
     let publicRanking = [];
     let selectedStudentFeedbackIdx = 0;
-    const teacherOpenAllFbIds = new Set();
-    const teacherOpenStudentFbIds = new Set();
+    let selectedTeacherFeedbackIdx = -1;
 
     const connState = { mode: 'local', gasUrl: '' };
-    const teacherState = { pinHash: '', loggedIn: false, localPreview: false, students: [], roster: [], allFeedbacks: [], selectedStudent: null, selectedFeedbackHistory: [] };
+    const teacherState = { pinHash: '', loggedIn: false, localPreview: false, students: [], roster: [], selectedStudent: null, selectedFeedbackHistory: [] };
 
     // ==================== 상태(5단계: 0/25/50/75/100%) 헬퍼 ====================
     function getStatusWeight(status) {
@@ -1701,13 +1679,12 @@
 
     function switchTeacherTab(tab) {
       teacherTab = tab;
-      ['inspect', 'feedbacks', 'roster', 'ranking'].forEach((t) => {
+      ['inspect', 'roster', 'ranking'].forEach((t) => {
         document.getElementById(`tview-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`ttab-${t}`).className = t === tab
           ? 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold bg-slate-900 text-white transition'
           : 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
       });
-      if (tab === 'feedbacks') renderTeacherAllFeedbackList();
       if (tab === 'roster') renderRosterTable();
       if (tab === 'ranking') renderTeacherRanking();
     }
@@ -1977,31 +1954,51 @@
       return [];
     }
 
-    function formatCompactDate(str) {
+    function parseAnyDateParts(str) {
       const s = String(str || '').trim();
+      if (!s) return null;
+      // 1) 숫자 형식: 2026-12-23 16:40:12 / 2026. 12. 23. 오후 4:40
       const m = s.match(/(\d{4})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})/);
-      if (m) return `${m[1]}.${pad2(Number(m[2]))}.${pad2(Number(m[3]))}.`;
-      return s || '날짜없음';
+      if (m) {
+        const tm = s.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
+        let hh = tm ? Number(tm[2]) : null;
+        const mm = tm ? tm[3] : null;
+        if (hh !== null && tm[1] === '오후' && hh < 12) hh += 12;
+        if (hh !== null && tm[1] === '오전' && hh === 12) hh = 0;
+        return { y: m[1], mo: pad2(Number(m[2])), d: pad2(Number(m[3])), hh: hh !== null ? pad2(hh) : '', mm: mm || '' };
+      }
+      // 2) Google Sheets Date.toString() 영문 문자열 (예: Fri Dec 25 2026 16:40:12 GMT+0900 ...) 또는 ISO 문자열
+      const dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        return {
+          y: String(dt.getFullYear()),
+          mo: pad2(dt.getMonth() + 1),
+          d: pad2(dt.getDate()),
+          hh: pad2(dt.getHours()),
+          mm: pad2(dt.getMinutes())
+        };
+      }
+      return null;
+    }
+
+    function formatCompactDate(str) {
+      const p = parseAnyDateParts(str);
+      return p ? `${p.y}.${p.mo}.${p.d}` : '날짜없음';
     }
 
     function formatCompactDateTime(str) {
-      const s = String(str || '').trim();
-      const d = formatCompactDate(s);
-      if (d === '날짜없음') return '';
-      const tm = s.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
-      if (!tm) return d;
-      let hh = Number(tm[2]);
-      if (tm[1] === '오후' && hh < 12) hh += 12;
-      if (tm[1] === '오전' && hh === 12) hh = 0;
-      return `${d} ${pad2(hh)}:${tm[3]}`;
+      const p = parseAnyDateParts(str);
+      if (!p) return '';
+      return p.hh ? `${p.y}.${p.mo}.${p.d} ${p.hh}:${p.mm}` : `${p.y}.${p.mo}.${p.d}`;
     }
 
     function formatShortMemoTime(str) {
-      const full = formatCompactDateTime(str);
-      return full ? full.slice(5) : '';
+      const p = parseAnyDateParts(str);
+      if (!p) return '';
+      return p.hh ? `${p.mo}.${p.d} ${p.hh}:${p.mm}` : `${p.mo}.${p.d}`;
     }
 
-    // 날짜별 순번 라벨 생성: 2026.12.23.(1), 2026.12.23.(2)
+    // 날짜별 순번 라벨 생성: 2026.12.23(1), 2026.12.23(2)
     function buildFeedbackDateLabels(list) {
       const labels = new Array(list.length);
       const counts = {};
@@ -2044,14 +2041,18 @@
       const labels = buildFeedbackDateLabels(list);
       timeEl.textContent = `총 ${list.length}건`;
 
-      const dateButtonsHtml = list.map((fb, idx) => {
+      const dateRowsHtml = list.map((fb, idx) => {
         const active = idx === curIdx;
+        const hasMemo = Boolean(fb.studentMemo && fb.studentMemo.trim());
         return `
-          <button type="button" onclick="selectStudentFeedback(${idx})" class="px-2.5 py-1 rounded-md border text-xs font-extrabold transition ${
+          <button type="button" onclick="selectStudentFeedback(${idx})" class="w-full px-2.5 py-1.5 rounded-md border text-xs font-extrabold flex items-center justify-between transition ${
             active
               ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-white text-slate-800 border-blue-300 hover:bg-blue-100'
-          }">${escapeHtml(labels[idx])}</button>
+              : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-blue-50 hover:border-blue-300'
+          }">
+            <span>${escapeHtml(labels[idx])}</span>
+            ${hasMemo ? `<span class="text-[10px] font-bold ${active ? 'text-emerald-300' : 'text-emerald-700'}">메모 있음</span>` : ''}
+          </button>
         `;
       }).join('');
 
@@ -2059,10 +2060,7 @@
         latestWrap.innerHTML = `
           <div class="bg-white border border-blue-300 rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${escapeHtml(labels[curIdx])}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold">${escapeHtml(curFb.scope || '피드백')}</span>
-              </div>
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-extrabold">${escapeHtml(labels[curIdx])}</span>
               <span class="text-[11px] text-slate-500">${escapeHtml(formatCompactDateTime(curFb.createdAt))}</span>
             </div>
             <p class="text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line">${escapeHtml(curFb.feedback)}</p>
@@ -2078,7 +2076,7 @@
             </div>
             <div class="pt-2 border-t border-slate-200 space-y-1">
               <div class="text-[11px] font-extrabold text-slate-600">피드백 리스트 (클릭해서 보기)</div>
-              <div class="flex flex-wrap gap-1">${dateButtonsHtml}</div>
+              <div class="space-y-1 max-h-[168px] overflow-y-auto pr-0.5">${dateRowsHtml}</div>
             </div>
           </div>
         `;
@@ -2631,13 +2629,12 @@
       teacherState.loggedIn = true;
       teacherState.roster = getLocalRoster();
       teacherState.students = loadLocalStudentsForTeacher();
-      teacherState.allFeedbacks = loadLocalAllFeedbacksForTeacher();
       document.getElementById('teacher-login-card').classList.add('hidden');
       document.getElementById('teacher-dashboard-box').classList.remove('hidden');
       document.getElementById('btn-gas-settings').classList.remove('hidden');
       document.getElementById('btn-teacher-logout').classList.remove('hidden');
       switchTeacherTab('inspect');
-      renderTeacherTable(); renderRosterTable(); renderTeacherRanking(); renderTeacherAllFeedbackList();
+      renderTeacherTable(); renderRosterTable(); renderTeacherRanking();
       showToast('이 기기 저장 데이터로 교사 점검 화면을 엽니다.', 'info');
     }
 
@@ -2679,158 +2676,20 @@
       document.getElementById('btn-teacher-logout').classList.add('hidden');
     }
 
-    function loadLocalAllFeedbacksForTeacher() {
-      const out = [];
-      for (const entry of getSavedProfilesIndex()) {
-        const d = loadProfileByKey(entry.key);
-        if (!d) continue;
-        if (Array.isArray(d.feedbackHistory) && d.feedbackHistory.length) {
-          for (const fb of d.feedbackHistory) {
-            out.push({ ...fb, studentId: d.profile.studentId, studentName: d.profile.studentName, _localKey: entry.key });
-          }
-        } else if (d.teacherFeedback && d.teacherFeedback.text && d.teacherFeedback.text.trim()) {
-          out.push({
-            id: 'legacy_' + (d.profile.studentId || 'local'),
-            scope: '이전 피드백',
-            feedback: d.teacherFeedback.text.trim(),
-            createdAt: d.teacherFeedback.updatedAt || '',
-            studentMemo: '',
-            studentMemoAt: '',
-            studentId: d.profile.studentId,
-            studentName: d.profile.studentName,
-            _localKey: entry.key
-          });
-        }
-      }
-      return out;
-    }
-
     async function refreshTeacherAll() {
       if (teacherState.localPreview) {
         teacherState.roster = getLocalRoster();
         teacherState.students = loadLocalStudentsForTeacher();
-        teacherState.allFeedbacks = loadLocalAllFeedbacksForTeacher();
-        renderTeacherTable(); renderRosterTable(); renderTeacherRanking(); renderTeacherAllFeedbackList();
+        renderTeacherTable(); renderRosterTable(); renderTeacherRanking();
         return;
       }
-      const [listRes, rosterRes, allFbRes] = await Promise.all([
+      const [listRes, rosterRes] = await Promise.all([
         callGasApi('teacherList', { pinHash: teacherState.pinHash }),
-        callGasApi('teacherGetRoster', { pinHash: teacherState.pinHash }),
-        callGasApi('teacherGetAllFeedback', { pinHash: teacherState.pinHash }).catch(() => ({ feedbacks: [] }))
+        callGasApi('teacherGetRoster', { pinHash: teacherState.pinHash })
       ]);
       teacherState.students = Array.isArray(listRes.students) ? listRes.students : [];
       teacherState.roster = Array.isArray(rosterRes.roster) ? rosterRes.roster : [];
-      teacherState.allFeedbacks = Array.isArray(allFbRes.feedbacks) ? allFbRes.feedbacks : [];
-      renderTeacherTable(); renderRosterTable(); renderTeacherRanking(); renderTeacherAllFeedbackList();
-    }
-
-    function toggleTeacherAllFeedback(fbId) {
-      if (teacherOpenAllFbIds.has(fbId)) teacherOpenAllFbIds.delete(fbId);
-      else teacherOpenAllFbIds.add(fbId);
-      renderTeacherAllFeedbackList();
-    }
-
-    function renderTeacherAllFeedbackList() {
-      const all = Array.isArray(teacherState.allFeedbacks) ? teacherState.allFeedbacks : [];
-      const cntEl = document.getElementById('teacher-all-fb-count');
-      if (cntEl) cntEl.textContent = String(all.length);
-      const wrap = document.getElementById('teacher-all-feedback-list');
-      if (!wrap) return;
-
-      const q = (document.getElementById('teacher-all-fb-search') ? document.getElementById('teacher-all-fb-search').value : '').trim().toLowerCase();
-      const memoOnly = Boolean(document.getElementById('teacher-all-fb-memo-only') && document.getElementById('teacher-all-fb-memo-only').checked);
-
-      // 학생별 날짜 순번 라벨 계산 (2026.12.23.(1))
-      const allLabels = new Array(all.length);
-      const perStudentDateCounts = {};
-      for (let i = all.length - 1; i >= 0; i -= 1) {
-        const d = formatCompactDate(all[i].createdAt);
-        const key = `${all[i].studentId}::${d}`;
-        perStudentDateCounts[key] = (perStudentDateCounts[key] || 0) + 1;
-        allLabels[i] = `${d}(${perStudentDateCounts[key]})`;
-      }
-
-      const list = all.filter((fb, idx) => {
-        if (memoOnly && !(fb.studentMemo && fb.studentMemo.trim())) return false;
-        if (!q) return true;
-        return `${allLabels[idx]} ${fb.studentId} ${fb.studentName} ${fb.scope} ${fb.feedback} ${fb.studentMemo}`.toLowerCase().includes(q);
-      });
-
-      if (!list.length) {
-        wrap.innerHTML = '<p class="text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-4 text-center">저장된 피드백 기록이 없습니다.</p>';
-        return;
-      }
-
-      wrap.innerHTML = list.map((fb) => {
-        const origIdx = all.indexOf(fb);
-        const rowKey = fb.id || `all_${origIdx}`;
-        const hasMemo = Boolean(fb.studentMemo && fb.studentMemo.trim());
-        const isOpen = teacherOpenAllFbIds.has(rowKey);
-        const memoBadge = hasMemo
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-[11px] font-extrabold">✓ 메모 있음</span>'
-          : '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[11px] font-bold">메모 없음</span>';
-        return `
-        <div class="rounded-lg border ${isOpen ? 'border-slate-900 bg-white' : 'border-slate-300 bg-slate-50'} overflow-hidden">
-          <button type="button" onclick="toggleTeacherAllFeedback('${escapeHtml(rowKey)}')" class="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-100 transition">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold">${escapeHtml(allLabels[origIdx])}</span>
-              <span class="font-extrabold text-slate-900">${escapeHtml(fb.studentId)} ${escapeHtml(fb.studentName)}</span>
-              <span class="text-[11px] text-slate-500">${escapeHtml(fb.scope || '')}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              ${memoBadge}
-              <span class="text-[11px] font-bold text-slate-500">${isOpen ? '접기 ▲' : '보기 ▼'}</span>
-            </div>
-          </button>
-          ${isOpen ? `
-            <div class="px-3.5 py-3 border-t border-slate-200 bg-white space-y-2 text-xs sm:text-sm">
-              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span>작성: ${escapeHtml(formatCompactDateTime(fb.createdAt))}</span>
-                <button type="button" onclick="deleteTeacherAllFeedbackByIndex(${origIdx})" class="font-bold text-rose-700 hover:underline">삭제</button>
-              </div>
-              <p class="font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
-              ${hasMemo ? `
-                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-500 text-xs sm:text-sm text-emerald-950">
-                  <div class="flex items-center justify-between mb-0.5">
-                    <span class="font-extrabold">학생 메모</span>
-                    <span class="text-[11px] text-emerald-700">${escapeHtml(formatShortMemoTime(fb.studentMemoAt))}</span>
-                  </div>
-                  <div class="whitespace-pre-line">${escapeHtml(fb.studentMemo)}</div>
-                </div>
-              ` : '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500">학생이 아직 메모를 남기지 않았습니다.</div>'}
-            </div>
-          ` : ''}
-        </div>
-      `;
-      }).join('');
-    }
-
-    async function deleteTeacherAllFeedbackByIndex(origIdx) {
-      const fb = (teacherState.allFeedbacks || [])[origIdx];
-      if (!fb || !confirm('이 피드백 기록을 삭제할까요?')) return;
-      if (teacherState.localPreview) {
-        const key = fb._localKey || makeProfileKey(fb.studentId, fb.studentName);
-        const d = loadProfileByKey(key);
-        if (d) {
-          d.feedbackHistory = (d.feedbackHistory || []).filter((x) => x.id !== fb.id);
-          const latest = d.feedbackHistory[0];
-          d.teacherFeedback = latest ? { text: latest.feedback, updatedAt: latest.createdAt } : { text: '', updatedAt: '' };
-          localStorage.setItem(key, JSON.stringify(d));
-          if (key === activeStorageKey) { appData = d; renderAll(); }
-        }
-        await refreshTeacherAll();
-        return;
-      }
-      try {
-        await callGasApi('teacherDeleteFeedback', {
-          pinHash: teacherState.pinHash,
-          feedbackId: fb.id,
-          studentId: fb.studentId,
-          studentName: fb.studentName
-        });
-        await refreshTeacherAll();
-        showToast('피드백을 삭제했습니다.', 'info');
-      } catch (err) { showToast(err.message, 'error'); }
+      renderTeacherTable(); renderRosterTable(); renderTeacherRanking();
     }
 
     function renderTeacherTable() {
@@ -2955,7 +2814,7 @@
       const s = teacherState.students[idx];
       if (!s) return;
       teacherState.selectedStudent = s;
-      teacherOpenStudentFbIds.clear();
+      selectedTeacherFeedbackIdx = -1;
       document.getElementById('teacher-detail-title').textContent = `${s.studentId} ${s.studentName} (${s.nickname || '별명없음'}) 점검`;
       document.getElementById('teacher-fb-input').value = '';
       document.getElementById('teacher-checked-checkbox').checked = Boolean(s.teacherChecked);
@@ -3038,9 +2897,8 @@
       } finally { btn.disabled = false; btn.textContent = 'AI 피드백 자동 생성'; }
     }
 
-    function toggleTeacherStudentFeedback(fbId) {
-      if (teacherOpenStudentFbIds.has(fbId)) teacherOpenStudentFbIds.delete(fbId);
-      else teacherOpenStudentFbIds.add(fbId);
+    function toggleTeacherStudentFeedback(idx) {
+      selectedTeacherFeedbackIdx = (selectedTeacherFeedbackIdx === idx) ? -1 : idx;
       renderTeacherFeedbackHistory();
     }
 
@@ -3048,51 +2906,61 @@
       const list = Array.isArray(teacherState.selectedFeedbackHistory) ? teacherState.selectedFeedbackHistory : [];
       document.getElementById('teacher-fb-history-count').textContent = `총 ${list.length}건`;
       const wrap = document.getElementById('teacher-feedback-history-list');
+      const detailWrap = document.getElementById('teacher-feedback-selected-detail');
       if (!list.length) {
-        wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-3">아직 이 학생에게 저장된 피드백 이력이 없습니다.</p>';
+        selectedTeacherFeedbackIdx = -1;
+        wrap.innerHTML = '<p class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5">아직 저장된 피드백이 없습니다.</p>';
+        if (detailWrap) { detailWrap.innerHTML = ''; detailWrap.classList.add('hidden'); }
         return;
       }
+      if (selectedTeacherFeedbackIdx >= list.length) selectedTeacherFeedbackIdx = -1;
       const labels = buildFeedbackDateLabels(list);
       wrap.innerHTML = list.map((fb, idx) => {
-        const rowKey = fb.id || `st_${idx}`;
         const hasMemo = Boolean(fb.studentMemo && fb.studentMemo.trim());
-        const isOpen = teacherOpenStudentFbIds.has(rowKey);
+        const active = idx === selectedTeacherFeedbackIdx;
         const memoBadge = hasMemo
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-500 text-emerald-900 text-[11px] font-extrabold">✓ 메모 있음</span>'
-          : '<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-500 text-[11px] font-bold">메모 없음</span>';
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${active ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-900 border border-emerald-500'}">✓ 메모 있음</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${active ? 'bg-slate-700 text-slate-300' : 'bg-slate-100 text-slate-500 border border-slate-300'}">메모 없음</span>`;
         return `
-        <div class="rounded-lg border ${isOpen ? 'border-slate-900 bg-white' : 'border-slate-300 bg-slate-50'} overflow-hidden">
-          <button type="button" onclick="toggleTeacherStudentFeedback('${escapeHtml(rowKey)}')" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-100 transition">
-            <div class="flex items-center gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-extrabold">${escapeHtml(labels[idx])}</span>
-              <span class="text-[11px] text-slate-500">${escapeHtml(fb.scope || '')}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              ${memoBadge}
-              <span class="text-[11px] font-bold text-slate-500">${isOpen ? '접기 ▲' : '보기 ▼'}</span>
-            </div>
+          <button type="button" onclick="toggleTeacherStudentFeedback(${idx})" class="w-full px-2.5 py-1.5 rounded-md border text-xs font-extrabold flex items-center justify-between transition ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900'
+              : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+          }">
+            <span>${escapeHtml(labels[idx])}</span>
+            ${memoBadge}
           </button>
-          ${isOpen ? `
-            <div class="px-3 py-2.5 border-t border-slate-200 bg-white text-xs space-y-2">
-              <div class="flex items-center justify-between text-[11px] text-slate-500">
-                <span>${escapeHtml(formatCompactDateTime(fb.createdAt))}</span>
-                <button type="button" onclick="deleteTeacherFeedbackByIndex(${idx})" class="font-bold text-rose-700 hover:underline">삭제</button>
+        `;
+      }).join('');
+
+      if (detailWrap) {
+        if (selectedTeacherFeedbackIdx >= 0) {
+          const cur = list[selectedTeacherFeedbackIdx];
+          const hasMemo = Boolean(cur.studentMemo && cur.studentMemo.trim());
+          detailWrap.classList.remove('hidden');
+          detailWrap.innerHTML = `
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-900 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-900">${escapeHtml(labels[selectedTeacherFeedbackIdx])} <span class="font-normal text-slate-500 ml-1">${escapeHtml(formatCompactDateTime(cur.createdAt))}</span></span>
+                <button type="button" onclick="deleteTeacherFeedbackByIndex(${selectedTeacherFeedbackIdx})" class="font-bold text-rose-700 hover:underline">삭제</button>
               </div>
-              <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(fb.feedback)}</p>
+              <p class="text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(cur.feedback)}</p>
               ${hasMemo ? `
-                <div class="p-2 rounded-md bg-emerald-50 border border-emerald-400 text-emerald-950">
+                <div class="p-2 rounded-md bg-emerald-50 border border-emerald-500 text-emerald-950">
                   <div class="flex items-center justify-between mb-0.5">
                     <span class="font-extrabold">학생 메모</span>
-                    <span class="text-[10px] text-emerald-700">${escapeHtml(formatShortMemoTime(fb.studentMemoAt))}</span>
+                    <span class="text-[10px] text-emerald-700">${escapeHtml(formatShortMemoTime(cur.studentMemoAt))}</span>
                   </div>
-                  <div class="whitespace-pre-line">${escapeHtml(fb.studentMemo)}</div>
+                  <div class="whitespace-pre-line">${escapeHtml(cur.studentMemo)}</div>
                 </div>
-              ` : '<div class="text-[11px] text-slate-400">학생이 아직 메모를 남기지 않았습니다.</div>'}
+              ` : '<div class="text-[11px] text-slate-500">학생이 아직 메모를 남기지 않았습니다.</div>'}
             </div>
-          ` : ''}
-        </div>
-      `;
-      }).join('');
+          `;
+        } else {
+          detailWrap.innerHTML = '';
+          detailWrap.classList.add('hidden');
+        }
+      }
     }
 
     async function deleteTeacherFeedbackByIndex(idx) {
