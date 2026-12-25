@@ -451,7 +451,7 @@
         <!-- 교사 내부 탭 (3개) -->
         <nav class="inline-flex flex-wrap bg-white border border-slate-300 rounded-lg p-0.5">
           <button type="button" id="ttab-inspect" onclick="switchTeacherTab('inspect')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 점검·피드백</button>
-          <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 등록·별명</button>
+          <button type="button" id="ttab-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">학생 등록·별명 (<span id="teacher-roster-tab-count">0</span>명)</button>
           <button type="button" id="ttab-ranking" onclick="switchTeacherTab('ranking')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-extrabold transition">별명 랭킹</button>
         </nav>
 
@@ -602,9 +602,12 @@
         <!-- [교사 탭 2] 학생 명단 등록 및 별명 자동 생성 -->
         <div id="tview-roster" class="hidden space-y-4">
           <div class="bg-white border-2 border-slate-300 rounded-xl p-5 space-y-4">
-            <div class="border-b border-slate-200 pb-2.5">
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학생 등록 (별명 자동 생성 · 초기 임시비번 = 학번)</h3>
-              <p class="text-xs text-slate-600 mt-0.5">등록된 학생은 학번과 임시비번(학번)으로 로그인 후 본인 비밀번호로 변경합니다. 분실 시 아래 [비번 초기화]로 학번으로 되돌릴 수 있습니다.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">학생 등록 (별명 자동 생성 · 초기 임시비번 = 학번)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">등록된 학생은 학번과 임시비번(학번)으로 로그인 후 본인 비밀번호로 변경합니다. 분실 시 아래 [비번 초기화]로 학번으로 되돌릴 수 있습니다.</p>
+              </div>
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-extrabold shrink-0">등록 학생 <span id="teacher-roster-count">0</span>명</span>
             </div>
 
             <!-- 개별 1명 등록 -->
@@ -2703,11 +2706,12 @@
 
       const avg = list.length ? Math.round(list.reduce((a, s) => a + (Number(s.totalRate) || 0), 0) / list.length) : 0;
       const checkedCnt = list.filter((s) => s.teacherChecked).length;
+      const registeredCnt = teacherState.roster.length;
 
       document.getElementById('teacher-summary-stats').innerHTML = `
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">전체 학생</div><div class="text-xl font-extrabold">${list.length}명</div></div>
-        <div class="bg-white border-2 border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">평균 달성률</div><div class="text-xl font-extrabold">${avg}%</div></div>
-        <div class="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-3"><div class="text-xs font-bold text-emerald-800">교사 확인 완료</div><div class="text-xl font-extrabold text-emerald-900">${checkedCnt}명</div></div>
+        <div class="bg-white border border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">등록된 학생</div><div class="text-xl font-extrabold">${registeredCnt}명</div></div>
+        <div class="bg-white border border-slate-300 rounded-xl p-3"><div class="text-xs font-bold text-slate-600">평균 달성률</div><div class="text-xl font-extrabold">${avg}%</div></div>
+        <div class="bg-emerald-50 border border-emerald-500 rounded-xl p-3"><div class="text-xs font-bold text-emerald-800">교사 확인 완료</div><div class="text-xl font-extrabold text-emerald-900">${checkedCnt}명</div></div>
       `;
 
       const tbody = document.getElementById('teacher-students-tbody');
@@ -3089,6 +3093,12 @@
     }
 
     function renderRosterTable() {
+      const cnt = teacherState.roster.length;
+      const tabCntEl = document.getElementById('teacher-roster-tab-count');
+      const boxCntEl = document.getElementById('teacher-roster-count');
+      if (tabCntEl) tabCntEl.textContent = String(cnt);
+      if (boxCntEl) boxCntEl.textContent = String(cnt);
+
       const tbody = document.getElementById('teacher-roster-tbody');
       if (!teacherState.roster.length) {
         tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">등록된 학생 명단이 없습니다. 위에서 학생을 추가하면 별명과 임시비번(학번)이 자동 생성됩니다.</td></tr>';
